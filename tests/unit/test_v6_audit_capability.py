@@ -32,6 +32,15 @@ from fp_sentinel.execution.checklist import (
     build_template,
     validate_checklist,
 )
+from fp_sentinel.reporting.categorize import (
+    SECTION_CHAIN,
+    SECTION_HARDCODED,
+    SECTION_ORDER,
+    SECTION_WEAK_CRYPTO,
+    classify,
+    group_findings,
+    section_order,
+)
 
 
 # ── 1. 语言别名路由 ──
@@ -281,3 +290,69 @@ class TestChecklistGate:
         template["items"][0]["status"] = "大概是安全的"
         ok, errors, _ = validate_checklist(template)
         assert not ok
+
+
+# ── 6. 报告分组：硬编码 → 弱加密 → 构造链 ──
+
+class TestReportCategorize:
+    def test_fixed_order(self):
+        assert section_order() == (SECTION_HARDCODED, SECTION_WEAK_CRYPTO, SECTION_CHAIN)
+
+    @pytest.mark.parametrize("rule_id,expected", [
+        ("js.secrets.hardcoded-password", SECTION_HARDCODED),
+        ("js.authfront.hardcoded-crypto-key", SECTION_HARDCODED),
+        ("js.comment.hardcoded_crypto_key", SECTION_HARDCODED),
+        ("js.authfront.key-echo", SECTION_HARDCODED),
+        ("js.secrets.aws_key", SECTION_HARDCODED),
+        ("js.authfront.md5-password", SECTION_WEAK_CRYPTO),
+        ("js.crypto.md5", SECTION_WEAK_CRYPTO),
+        ("js.crypto.ecb-mode", SECTION_WEAK_CRYPTO),
+        ("js.authfront.literal-iv", SECTION_WEAK_CRYPTO),
+        ("js.authfront.math-random-token", SECTION_WEAK_CRYPTO),
+        ("js.sca.CWE-327", SECTION_WEAK_CRYPTO),
+        # 反例：sensitive 含 "iv" 子串，必须按词边界排除
+        ("js.authfront.sensitive-endpoint", SECTION_CHAIN),
+        ("js.authfront.console-sensitive", SECTION_CHAIN),
+        ("js.authfront.double-login-path", SECTION_CHAIN),
+        ("js.sca.CVE-2019-8331", SECTION_CHAIN),
+        ("js.authfront.hidden-field-trust", SECTION_CHAIN),
+    ])
+    def test_classify(self, rule_id, expected):
+        assert classify({"rule_id": rule_id}) == expected
+
+    def test_category_secrets_is_hardcoded(self):
+        assert classify({"rule_id": "whatever", "category": "SECRETS"}) == SECTION_HARDCODED
+
+    def test_cwe_only_weak_crypto(self):
+        assert classify({"rule_id": "x.y", "cwe": "CWE-916"}) == SECTION_WEAK_CRYPTO
+
+    def test_all_sections_present_even_when_empty(self):
+        result = group_findings([{"rule_id": "js.xss.innerhtml"}])
+        assert list(result.sections.keys()) == list(SECTION_ORDER)
+        assert result.counts()[SECTION_HARDCODED] == 0
+        assert result.counts()[SECTION_WEAK_CRYPTO] == 0
+        assert result.counts()[SECTION_CHAIN] == 1
+
+    def test_group_preserves_order_and_severity_sort(self):
+        findings = [
+            {"rule_id": "js.xss.innerhtml", "severity": "HIGH", "file_path": "b.js", "line_start": 5},
+            {"rule_id": "js.crypto.md5", "severity": "MEDIUM", "file_path": "a.js", "line_start": 9},
+            {"rule_id": "js.secrets.hardcoded-token", "severity": "HIGH", "file_path": "c.js", "line_start": 1},
+        ]
+        result = group_findings(findings)
+        assert [f["rule_id"] for f in result.sections[SECTION_HARDCODED]] == ["js.secrets.hardcoded-token"]
+        assert [f["rule_id"] for f in result.sections[SECTION_WEAK_CRYPTO]] == ["js.crypto.md5"]
+        assert [f["rule_id"] for f in result.sections[SECTION_CHAIN]] == ["js.xss.innerhtml"]
+
+    def test_empty_findings(self):
+        result = group_findings([])
+        assert result.total == 0
+        assert result.to_dict()["ordering"] == list(SECTION_ORDER)
+        assert "本次未发现" in result.render_outline()
+
+    def test_to_dict_json_serializable(self):
+        result = group_findings([
+            {"rule_id": "js.secrets.hardcoded-token", "severity": "HIGH", "file_path": "a.js", "line_start": 1, "message": "m"},
+        ])
+        encoded = json.dumps(result.to_dict(), ensure_ascii=False)
+        assert "硬编码" in encoded

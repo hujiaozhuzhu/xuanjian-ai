@@ -53,10 +53,31 @@
   修复为 `\beval\s*\(|new\s+(?-i:Function)\s*\(`。
 - React 规则增加内容门禁：仅对含 React/Angular 签名的文件应用框架规则。
 
+## 报告结构约定：硬编码 / 弱加密必须前置（2026-10-16 用户约定）
+
+用户约定（长期生效）：**所有硬编码和弱加密必须单独拿出来写，然后才是构造链。**
+
+- 新增 `reporting/categorize.py`：确定性三分组，固定顺序
+  ① 硬编码凭据 → ② 弱加密与弱散列 → ③ 构造链与其余漏洞。
+  三节始终存在，空节显式写「本次未发现」，避免被当成漏查。
+- 新增 CLI：`fp-sentinel audit group --results-file <results>.json`（`--json` 输出结构化分组）。
+- 规则 ID 按**词边界**匹配，避免 `iv` 命中 `sens-it-ive` 这类子串误判。
+- 技能包同步：`04-report-format.md` 章节顺序改为「硬编码 → 弱加密 → 构造链」并新增强制段；
+  `01-routing-table.yaml` 规则 1 增加分组步骤；`08-audit-checklist.md` 增加对应义务。
+- 测试：`TestReportCategorize` 22 项（含 `sensitive-endpoint` / `console-sensitive` 反例）。
+
+本目标实测分组结果：
+
+```
+① 硬编码凭据      3 项  （key-echo × 3：publicKey/secretKey 回传）
+② 弱加密与弱散列  3 项  （md5-password、js-md5 CWE-327、js.crypto.md5）
+③ 构造链与其余   36 项
+```
+
 ## 测试
 
-- 新增 `tests/unit/test_v6_audit_capability.py`（39 项）。
-- 回归：核心 + JS 相关 214 passed（3 项既有错误为缺失 `playground/js-vuln-app` fixture）。
+- 新增 `tests/unit/test_v6_audit_capability.py`（62 项）。
+- 回归：核心 + JS 相关 160 passed（3 项既有错误为缺失 `playground/js-vuln-app` fixture）。
 
 ## 已知遗留（未在本轮范围）
 

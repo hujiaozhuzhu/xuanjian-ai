@@ -21,6 +21,7 @@ from ..execution.checklist import (
     build_template,
     validate_checklist,
 )
+from ..reporting.categorize import SECTION_TITLES, group_findings, section_order
 
 audit_app = typer.Typer(
     name="audit",
@@ -84,3 +85,47 @@ def checklist_check(
             typer.echo(f"  - 不合规: {err}")
     typer.echo("报告生成已被阻断（fail-closed）：缺结论不得出报告。")
     raise typer.Exit(1)
+
+
+@audit_app.command("group")
+def group(
+    results_file: str = typer.Option(
+        ..., "--results-file", "-f",
+        help="scan --results-file 产出的 findings JSON（数组或 {findings:[...]}）",
+    ),
+    as_json: bool = typer.Option(False, "--json", help="以 JSON 输出分组结构"),
+) -> None:
+    """按约定分组 findings：硬编码 → 弱加密 → 构造链。
+
+    用户约定：硬编码与弱加密必须单独成节，排在构造链之前。
+    本命令做确定性分组，输出可直接贴进报告的章节大纲。
+    """
+    path = Path(results_file)
+    if not path.is_file():
+        typer.echo(f"[FAIL] 结果文件不存在: {path}")
+        raise typer.Exit(1)
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        typer.echo(f"[FAIL] 结果 JSON 解析失败: {exc}")
+        raise typer.Exit(1)
+
+    if isinstance(payload, dict):
+        findings = payload.get("findings", [])
+    elif isinstance(payload, list):
+        findings = payload
+    else:
+        typer.echo("[FAIL] 无法识别的结果结构：期望数组或含 findings 的对象")
+        raise typer.Exit(1)
+
+    sectioned = group_findings(findings)
+    if as_json:
+        typer.echo(json.dumps(sectioned.to_dict(), ensure_ascii=False, indent=2))
+        return
+
+    typer.echo("报告章节顺序（固定）：")
+    for idx, key in enumerate(section_order(), 1):
+        typer.echo(f"  {idx}. {SECTION_TITLES[key]}")
+    typer.echo("")
+    typer.echo(sectioned.render_outline())
