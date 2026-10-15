@@ -28,7 +28,7 @@ SECTION_WEAK_CRYPTO = "weak_crypto"
 SECTION_CHAIN = "attack_chain"
 
 SECTION_TITLES: "OrderedDict[str, str]" = OrderedDict([
-    (SECTION_HARDCODED, "① 硬编码凭据（密钥/口令/token/凭据/密钥回传）"),
+    (SECTION_HARDCODED, "① 硬编码凭据与硬编码依赖（密钥/口令/token/凭据/密钥回传/第三方地址）"),
     (SECTION_WEAK_CRYPTO, "② 弱加密与弱散列（MD5/SHA1、ECB、固定 IV、不安全随机数）"),
     (SECTION_CHAIN, "③ 构造链与其余漏洞（注入/XSS/授权缺陷等可组合项）"),
 ])
