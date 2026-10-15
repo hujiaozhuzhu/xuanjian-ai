@@ -18,6 +18,12 @@ from .rules import (
     TYPESCRIPT_RULES_V230,
 )
 from .react_rules import RULES as REACT_RULES
+from .auth_frontend_rules import (
+    AUTH_FRONTEND_RULES,
+    AUTH_FRONTEND_RULE_INDEX,
+    get_auth_frontend_rules,
+    SENSITIVE_ENDPOINT_KEYWORDS,
+)
 
 __all__ = [
     "JS_SECURITY_RULES",
@@ -32,4 +38,8 @@ __all__ = [
     "UNSAFE_DOM_ENHANCED_V230",
     "TYPESCRIPT_RULES_V230",
     "REACT_RULES",
+    "AUTH_FRONTEND_RULES",
+    "AUTH_FRONTEND_RULE_INDEX",
+    "get_auth_frontend_rules",
+    "SENSITIVE_ENDPOINT_KEYWORDS",
 ]

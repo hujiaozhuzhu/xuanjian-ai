@@ -23,6 +23,7 @@ from ..config import load_config, expand_db_path
 from ..rules.rule_registry import get_registry
 from ..models import ScanTool, Finding
 from ..scanners import ScannerManager, ResultNormalizer
+from ..scanners.manager import normalize_language
 from ..database import get_database, ProjectRepo, FindingRepo, FPMarkRepo, ScanHistoryRepo
 from ..execution import preflight
 from .terminal import create_console
@@ -151,6 +152,13 @@ except ImportError:
 try:
     from .profile_commands import profile_app
     app.add_typer(profile_app, name="profile", help="开发者画像")
+except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
+    pass
+
+# 注册审计流程门禁子命令（v6.0 —— 登录口 24 项检查单强制校验）
+try:
+    from .audit_commands import audit_app
+    app.add_typer(audit_app, name="audit", help="审计流程门禁（登录口检查单模板/校验）")
 except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
     pass
 
@@ -342,7 +350,10 @@ def _severity_style(severity: str) -> str:
 @app.command()
 def scan(
     project_path: str = typer.Argument(..., help="要扫描的项目路径"),
-    language: str = typer.Option("auto", "--lang", "-l", help="项目语言 (java/python/go/auto)"),
+    language: str = typer.Option(
+        "auto", "--lang", "-l",
+        help="项目语言 (java/python/go/javascript/typescript/php/auto)；支持别名 js/ts/py/golang",
+    ),
     scanners: Optional[str] = typer.Option(None, "--scanner", "-s", help="指定扫描器 (逗号分隔: semgrep,bandit,findsecbugs)"),
     config_file: Optional[str] = typer.Option(None, "--config", "-c", help="YAML 配置文件路径"),
     output_format: str = typer.Option("table", "--format", "-f", help="输出格式 (table/json/sarif)"),
@@ -376,6 +387,13 @@ def scan(
     if report not in ("compliance", "attack", "all", "none"):
         console.print(f"[red]未知报告类型: {report}（可选 compliance/attack/all/none）[/red]")
         raise typer.Exit(1)
+
+    # 语言别名归一化（js -> javascript 等）；未知语言显式告警而非静默降级，
+    # 避免再次出现「以为扫了 JS，其实只跑了 Semgrep」的静默漏扫。
+    raw_language = language
+    language = normalize_language(language)
+    if raw_language and raw_language.strip().lower() != language and raw_language != "auto":
+        console.print(f"[dim]语言别名: {raw_language} -> {language}[/dim]")
 
     async def _run():
         _setup_logging(verbose)
@@ -460,6 +478,9 @@ def scan(
         for message in manager.get_runtime_warnings():
             console.print(f"[yellow][WARN] {message}[/yellow]")
 
+        # 覆盖率 / 0 命中免责块（v6.0）：即使零发现也要声明未覆盖面
+        _print_coverage(manager, len(findings))
+
         # 输出
         if output_format == "json":
             _output_json(findings)
@@ -499,6 +520,48 @@ def scan(
             )
 
     asyncio.run(_run())
+
+
+def _print_coverage(manager: "ScannerManager", finding_count: int) -> None:
+    """打印覆盖率与 0 命中免责块（v6.0）。
+
+    这是复盘中「0 命中无任何提示」的直接对策：无论是否有发现，都列出
+    已扫业务文件数、分离的库文件、未覆盖面与人工不可省略项。
+    """
+    try:
+        coverage = manager.collect_coverage()
+    except Exception:
+        return
+    if not coverage:
+        return
+
+    business = coverage.get("business_files", 0)
+    vendor = coverage.get("vendor_files", 0)
+    libs = coverage.get("vendor_libraries", [])
+    if business or vendor:
+        console.print(
+            f"[dim]覆盖率: 业务文件 {business} 个 / 分离库文件 {vendor} 个 / "
+            f"已扫 {finding_count} 项[/dim]"
+        )
+    for lib in libs:
+        ver = lib.get("version") or "未知版本"
+        console.print(f"[dim]  · 库 {lib.get('library')}@{ver}[/dim]")
+
+    uncovered = coverage.get("uncovered", [])
+    disclaimers = coverage.get("disclaimers", [])
+    if finding_count == 0:
+        console.print(
+            "\n[yellow]⚠ 0 命中免责声明：未发现不等于安全，前端场景机检信息量有限，"
+            "只当线索不当结论。[/yellow]"
+        )
+    if uncovered:
+        console.print("[yellow]未覆盖/须人工确认：[/yellow]")
+        for item in uncovered:
+            console.print(f"  - {item}")
+    if finding_count == 0 and disclaimers:
+        for item in disclaimers:
+            console.print(f"[dim]  ! {item}[/dim]")
+    console.print()
 
 
 def _output_table(findings: List[Finding]) -> None:

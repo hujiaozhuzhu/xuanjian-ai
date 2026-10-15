@@ -1,0 +1,86 @@
+"""audit 子命令组：登录口审计检查单门禁（v6.0）。
+
+来源：《玄鉴使用复盘与改进建议》P0-3 —— 把 24 项检查单前置为强制门禁。
+本模块只暴露 audit_app = typer.Typer()，由 fp_sentinel/cli/__init__.py 统一注册。
+
+安全边界：
+- 只读写本地检查单 JSON，不发起任何网络请求；
+- checklist-check 不合规时以非零退出码 fail-closed，供 CI/报告生成前置校验。
+"""
+
+import json
+from pathlib import Path
+from typing import Optional
+
+import typer
+
+from ..execution.checklist import (
+    ALLOWED_STATUSES,
+    CHECKLIST_ITEMS,
+    CHECKLIST_VERSION,
+    build_template,
+    validate_checklist,
+)
+
+audit_app = typer.Typer(
+    name="audit",
+    help="审计流程门禁：登录口 24 项检查单模板与强制校验",
+    no_args_is_help=True,
+)
+
+
+@audit_app.command("checklist-template")
+def checklist_template(
+    output: Optional[str] = typer.Option(
+        None, "--output", "-o", help="模板输出路径；不指定则打印到标准输出"
+    ),
+) -> None:
+    """生成 24 项登录口审计检查单模板。"""
+    template = build_template()
+    payload = json.dumps(template, ensure_ascii=False, indent=2)
+    if output:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(payload, encoding="utf-8")
+        typer.echo(f"检查单模板已写入: {path}")
+        typer.echo(f"条目数: {len(CHECKLIST_ITEMS)}  版本: {CHECKLIST_VERSION}")
+        typer.echo(f"允许状态: {list(ALLOWED_STATUSES)}")
+    else:
+        typer.echo(payload)
+
+
+@audit_app.command("checklist-check")
+def checklist_check(
+    file: str = typer.Option(..., "--file", "-f", help="待校验的检查单 JSON 路径"),
+    quiet: bool = typer.Option(False, "--quiet", "-q", help="只输出结论，不打印明细"),
+) -> None:
+    """校验检查单是否逐项闭合；不合规则 fail-closed（退出码 1）。"""
+    path = Path(file)
+    if not path.is_file():
+        typer.echo(f"[FAIL] 检查单文件不存在: {path}")
+        raise typer.Exit(1)
+
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        typer.echo(f"[FAIL] 检查单 JSON 解析失败: {exc}")
+        raise typer.Exit(1)
+
+    ok, errors, missing = validate_checklist(payload)
+
+    if ok:
+        typer.echo(
+            f"[PASS] 检查单已闭合：{len(CHECKLIST_ITEMS)}/{len(CHECKLIST_ITEMS)} 项，"
+            f"版本 {CHECKLIST_VERSION}。可以进入报告生成。"
+        )
+        return
+
+    typer.echo(f"[FAIL] 检查单未闭合：{len(CHECKLIST_ITEMS)} 项中 "
+               f"{len(missing)} 项缺失，{len(errors)} 项不合规。")
+    if not quiet:
+        for item_id in missing:
+            typer.echo(f"  - 缺失: {item_id}")
+        for err in errors:
+            typer.echo(f"  - 不合规: {err}")
+    typer.echo("报告生成已被阻断（fail-closed）：缺结论不得出报告。")
+    raise typer.Exit(1)

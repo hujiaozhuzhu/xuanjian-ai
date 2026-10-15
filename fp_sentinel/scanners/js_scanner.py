@@ -25,7 +25,13 @@ from typing import Any, Dict, List, Optional
 from .base import BaseScanner
 from ..models import ScanResult, ScanTool, Severity
 from ..rules.js import JS_SECURITY_RULES, JS_SECURITY_GUARD_PATTERNS, REACT_RULES
+from ..rules.js.auth_frontend_rules import AUTH_FRONTEND_RULES
 from ..preprocessors import looks_heavily_obfuscated, preprocess_javascript
+from .vendor_detector import (
+    assess_reachability,
+    scan_known_vulns,
+    split_files as split_vendor_files,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +96,8 @@ class JSScanner(BaseScanner):
         self._file_cache: Dict[str, str] = {}
         self._preprocess_cache: Dict[str, Any] = {}
         self._preprocess_warnings: List[str] = []
+        # v6.0: 覆盖率与免责信息（0 命中免责块的数据来源）
+        self.last_coverage: Dict[str, Any] = {}
 
     def get_tool_type(self) -> ScanTool:
         return ScanTool.JS_SCANNER
@@ -100,51 +108,168 @@ class JSScanner(BaseScanner):
         language: Optional[str] = None,
         **kwargs
     ) -> List[ScanResult]:
-        """扫描目标路径的 JS/TS 文件"""
+        """扫描目标路径的 JS/TS 文件
+
+        v6.0 库文件分流（P0-1）：
+        - 业务文件走全量规则（通用规则 + React 规则 + 登录口 auth-frontend 规则 + 密钥扫描）
+        - 第三方库文件只走前端 SCA（组件@版本 → CVE → 可达性），不再刷全量规则噪音
+        - 扫描后记录 coverage（已扫/跳过/库文件/规则覆盖），供 0 命中免责块使用
+        """
+        self._execution_started()
         results: List[ScanResult] = []
         self._preprocess_warnings.clear()
-        # v2.5.1: 开始新扫描时清理缓存（防跨扫描内存泄漏）
         self._file_cache.clear()
         target = Path(target_path)
 
         if target.is_file():
-            files = [target]
+            all_files = [target]
         elif target.is_dir():
-            files = self._collect_js_files(target)
+            all_files = self._collect_js_files(target)
         else:
-            logger.warning(f"Target path does not exist: {target_path}")
+            message = f"Target path does not exist: {target_path}"
+            logger.warning(message)
+            self._execution_failed("TARGET_MISSING", message)
             return []
 
-        logger.info(f"Scanning {len(files)} JS/TS files")
+        business_files, vendor_infos = split_vendor_files(all_files)
+        logger.info(
+            f"Scanning {len(business_files)} business files "
+            f"({len(vendor_infos)} vendor libraries separated)"
+        )
 
-        # 1. 自定义规则扫描
-        rule_results = await self._scan_with_rules(files)
-        results.extend(rule_results)
-
-        # v2.5.1: 规则扫描完成后立即清理缓存
+        # 1. 业务文件：通用规则
+        results.extend(await self._scan_with_rules(business_files, JS_SECURITY_RULES))
         self._evict_cache_if_needed(force=True)
 
-        # 1.5 React/Angular 框架专属规则扫描
-        react_results = await self._scan_react_files(files)
-        results.extend(react_results)
-
-        # v2.5.1: React 规则扫描后清理缓存
+        # 1.5 业务文件：React/Angular 框架规则
+        results.extend(await self._scan_react_files(business_files))
         self._evict_cache_if_needed(force=True)
 
-        # 2. 敏感信息检测
+        # 1.8 业务文件：登录口 auth-frontend 规则包（含注释感知）
+        results.extend(await self._scan_with_rules(business_files, AUTH_FRONTEND_RULES))
+        self._evict_cache_if_needed(force=True)
+
+        # 2. 业务文件：敏感信息检测（含注释行）
         if self.check_secrets:
-            secret_results = await self._scan_secrets(files)
-            results.extend(secret_results)
+            results.extend(await self._scan_secrets(business_files))
+            results.extend(await self._scan_comment_secrets(business_files))
 
-        # 3. npm 依赖漏洞检查
+        # 3. 库文件：前端 SCA（组件@版本 → CVE → 可达性）
+        business_texts = self._read_business_texts(business_files)
+        results.extend(self._scan_vendor_sca(vendor_infos, business_texts))
+
+        # 4. npm 依赖漏洞检查（仅当目录含 package.json）
         if self.check_dependencies and target.is_dir():
-            dep_results = await self._check_npm_audit(target)
-            results.extend(dep_results)
+            results.extend(await self._check_npm_audit(target))
 
-        # 最终清理
+        # 覆盖率/免责信息
+        self.last_coverage = self._build_coverage(
+            all_files, business_files, vendor_infos, results
+        )
+
         self.clear_cache()
         logger.info(f"JS Scanner found {len(results)} issues")
+        if not results:
+            logger.warning(
+                "JS Scanner 0 findings — 请阅读 last_coverage.disclaimers，"
+                "0 命中不代表安全，人工检查不可省略。"
+            )
         return results
+
+    # ── v6.0 库分流辅助 ──
+
+    @staticmethod
+    def _safe_head(path: Path, max_bytes: int = 65536) -> Optional[str]:
+        try:
+            with path.open("r", encoding="utf-8", errors="ignore") as fh:
+                return fh.read(max_bytes)
+        except OSError:
+            return None
+
+    def _read_business_texts(self, business_files: List[Path], limit: int = 200) -> List[str]:
+        """读取业务文件头部文本，用于库可达性判断。"""
+        texts: List[str] = []
+        for f in business_files[:limit]:
+            head = self._safe_head(f, max_bytes=131072)
+            if head:
+                texts.append(head)
+        return texts
+
+    def _scan_vendor_sca(self, vendor_infos: List, business_texts: List[str]) -> List[ScanResult]:
+        """对库文件产出组件@版本 → CVE 的 SCA 结论。"""
+        results: List[ScanResult] = []
+        for info in vendor_infos:
+            file_path = getattr(info, "path", None) or ""
+            reachable = assess_reachability(info.library, business_texts)
+            for sca in scan_known_vulns(info.library, info.version, file_path, reachable):
+                results.append(ScanResult(
+                    tool=ScanTool.JS_SCANNER,
+                    rule_id=f"js.sca.{sca.cve}",
+                    file=sca.file or file_path,
+                    line=0,
+                    severity=SEVERITY_MAP.get(sca.severity, Severity.MEDIUM),
+                    message=sca.message,
+                    cwe="CWE-1104",
+                    metadata={
+                        "category": "DEPENDENCY",
+                        "library": sca.library,
+                        "version": sca.version,
+                        "cve": sca.cve,
+                        "reachable": sca.reachable,
+                        "scanner": "js_scanner",
+                        "sca": True,
+                    },
+                ))
+        return results
+
+    def _build_coverage(
+        self,
+        all_files: List[Path],
+        business_files: List[Path],
+        vendor_infos: List,
+        results: List[ScanResult],
+    ) -> Dict[str, Any]:
+        """构建覆盖率与免责信息（供报告/Agent 读取）。"""
+        skipped: List[str] = []
+        for f in all_files:
+            try:
+                if f.stat().st_size > MAX_FILE_SIZE_BYTES:
+                    skipped.append(str(f))
+            except OSError:
+                continue
+        scanned_names = {str(f) for f in business_files}
+        vendor_names = [getattr(i, "path", "") or "" for i in vendor_infos]
+        rule_count = (
+            len(JS_SECURITY_RULES) + len(REACT_RULES) + len(AUTH_FRONTEND_RULES)
+        )
+        coverage: Dict[str, Any] = {
+            "total_files": len(all_files),
+            "business_files": len(business_files),
+            "vendor_files": len(vendor_infos),
+            "skipped_files": skipped,
+            "vendor_libraries": [
+                {"library": i.library, "version": i.version,
+                 "reasons": list(i.reasons), "file": getattr(i, "path", "")}
+                for i in vendor_infos
+            ],
+            "rules_applied": rule_count,
+            "findings": len(results),
+            "scanned_files": sorted(scanned_names)[:500],
+            "vendor_paths": [p for p in vendor_names if p][:500],
+        }
+        coverage["uncovered"] = [
+            "动态行为 / 运行时加密解包（本扫描只做静态匹配，不解密、不执行）",
+            "加密参数入口的运行时定位与黑盒验证（需授权后由动态审计完成）",
+            "服务端鉴权与业务逻辑（前端源码不可见部分）",
+            "源码未包含的接口/隐藏端点（须结合黑盒枚举）",
+        ]
+        coverage["disclaimers"] = [
+            "0 命中或低命中不代表安全：前端 JS 场景机检信息量有限，只当线索不当结论。",
+            "注释是登录口审计的富矿，本次已开启注释感知规则，但仍须人工复核历史逻辑与端点有效性。",
+            "第三方库只做成分分析（版本→CVE），业务调用面可达性必须人工确认。",
+            "定稿前必须逐项过 24 项检查单，缺结论不得出报告。",
+        ]
+        return coverage
 
     def get_preprocess_warnings(self) -> List[str]:
         """Return unique, user-facing static preprocessing warnings from the last scan."""
@@ -174,13 +299,24 @@ class JSScanner(BaseScanner):
 
         return files
 
-    async def _scan_with_rules(self, files: List[Path]) -> List[ScanResult]:
-        """使用自定义规则扫描文件
+    async def _scan_with_rules(
+        self,
+        files: List[Path],
+        rules: Optional[List[Any]] = None,
+        extra_meta: Optional[Dict[str, Any]] = None,
+    ) -> List[ScanResult]:
+        """使用规则集扫描文件（v6.0 通用实现）
+
+        由单规则集扩展为可传入任意规则列表：通用规则 / React 规则 /
+        登录口 auth-frontend 规则。命中注释行的会标记 in_comment，便于审计师
+        区分「可执行代码命中」与「注释线索命中」。
 
         容错策略（v2.1.0 A2）：单条规则 compile/匹配异常仅跳过该规则自身，
         不中断同文件剩余规则。
         v2.5.1: 每处理 N 个文件后主动清理缓存，防止大项目扫描内存泄漏。
         """
+        rules = rules if rules is not None else JS_SECURITY_RULES
+        extra_meta = extra_meta or {}
         results: List[ScanResult] = []
         files_since_cleanup = 0
 
@@ -191,7 +327,7 @@ class JSScanner(BaseScanner):
                     continue
 
                 lines = content.split("\n")
-                for rule in JS_SECURITY_RULES:
+                for rule in rules:
                     try:
                         # 文件模式匹配
                         if rule.file_pattern and not self._match_file_pattern(
@@ -226,7 +362,10 @@ class JSScanner(BaseScanner):
                                     "category": rule.category,
                                     "confidence": rule.confidence,
                                     "scanner": "js_scanner",
+                                    "in_comment": self._is_comment_line(line),
+                                    "scan_comments": bool(getattr(rule, "scan_comments", False)),
                                 }
+                                metadata.update(extra_meta)
                                 metadata.update(preprocess.location_metadata(line_num))
                                 results.append(ScanResult(
                                     tool=ScanTool.JS_SCANNER,
@@ -258,78 +397,46 @@ class JSScanner(BaseScanner):
 
         return results
 
+    # 判定文件是否可能包含 React/Angular 代码的签名（用于降低框架规则误报）
+    REACT_CONTENT_SIGNATURES = (
+        "react", "usestate", "useeffect", "jsx", "dangerouslysetinnerhtml",
+        "from 'react'", 'from "react"', "proptypes", "@angular", "ng-",
+    )
+
     async def _scan_react_files(self, files: List[Path]) -> List[ScanResult]:
-        """使用 React/Angular 框架专属规则扫描文件
+        """使用 React/Angular 框架专属规则扫描文件（v6.0）。
 
-        扫描范围: .jsx / .tsx / .js / .ts 文件，应用 REACT_RULES (33 条)。
-        复用 _scan_with_rules 中现有的 compile/guard/false_positive 框架逻辑。
+        新增内容门禁：只有确实包含 React/Angular 签名的文件才应用框架规则，
+        避免把框架规则套到普通 .js 上刷出大量与框架无关的误报。
         """
-        results: List[ScanResult] = []
-
-        # 仅对可能含前端框架代码的文件应用 React 规则
         react_extensions = {".jsx", ".tsx", ".js", ".ts", ".mjs"}
-        react_files = [f for f in files if f.suffix.lower() in react_extensions]
+        candidates = [f for f in files if f.suffix.lower() in react_extensions]
+        react_files = []
+        for f in candidates:
+            if f.suffix.lower() in {".jsx", ".tsx"}:
+                react_files.append(f)
+                continue
+            head = self._safe_head(f, max_bytes=131072)
+            if not head:
+                continue
+            lowered = head.lower()
+            if any(sig in lowered for sig in self.REACT_CONTENT_SIGNATURES):
+                react_files.append(f)
         if not react_files:
-            return results
+            return []
+        return await self._scan_with_rules(
+            react_files, REACT_RULES, extra_meta={"framework": "react_angular"}
+        )
 
-        for file_path in react_files:
-            try:
-                content, preprocess = self._content_for_scan(file_path)
-                if not content:
-                    continue
-
-                lines = content.split("\n")
-                for rule in REACT_RULES:
-                    try:
-                        # 文件模式匹配
-                        if rule.file_pattern and not self._match_file_pattern(
-                            str(file_path), rule.file_pattern
-                        ):
-                            continue
-
-                        # 代码模式匹配
-                        if rule.code_pattern:
-                            pattern = self._compile_rule_pattern(rule.code_pattern)
-                            if pattern is None:
-                                continue
-                            for line_num, line in enumerate(lines, 1):
-                                if not pattern.search(line):
-                                    continue
-                                # 行内误报指标
-                                if self._check_false_positive_indicators(
-                                    line, rule.false_positive_indicators
-                                ):
-                                    continue
-
-                                metadata = {
-                                    "category": rule.category,
-                                    "confidence": rule.confidence,
-                                    "scanner": "js_scanner",
-                                    "framework": "react_angular",
-                                }
-                                metadata.update(preprocess.location_metadata(line_num))
-                                results.append(ScanResult(
-                                    tool=ScanTool.JS_SCANNER,
-                                    rule_id=rule.rule_id,
-                                    file=str(file_path),
-                                    line=1 if preprocess.used_beautifier else line_num,
-                                    code=line.strip()[:200],
-                                    severity=SEVERITY_MAP.get(rule.severity, Severity.MEDIUM),
-                                    message=rule.description,
-                                    cwe=rule.cwe,
-                                    owasp=rule.owasp,
-                                    metadata=metadata,
-                                ))
-                    except Exception as e:
-                        logger.warning(
-                            f"React rule {getattr(rule, 'rule_id', '?')} failed on "
-                            f"{file_path}, skipped: {e}"
-                        )
-                        continue
-            except Exception as e:
-                logger.error(f"Error scanning React rules on {file_path}: {e}")
-
-        return results
+    @staticmethod
+    def _is_comment_line(line: str) -> bool:
+        """判断整行是否为注释（行注释或块注释延续行）。"""
+        stripped = line.strip()
+        return (
+            stripped.startswith("//")
+            or stripped.startswith("/*")
+            or stripped.startswith("*")
+        )
 
     @staticmethod
     def _compile_rule_pattern(pattern: str) -> Optional["re.Pattern"]:
@@ -424,6 +531,67 @@ class JSScanner(BaseScanner):
             except Exception as e:
                 logger.error(f"Error scanning secrets in {file_path}: {e}")
 
+        return results
+
+    async def _scan_comment_secrets(self, files: List[Path]) -> List[ScanResult]:
+        """注释行敏感信息扫描（v6.0，P0-2）。
+
+        背景：本次复盘中固定 AES 密钥 `<KEY-REDACTED>` 恰恰写在注释行里，
+        旧的 _scan_secrets 会主动跳过注释行导致漏报。此处只扫描注释行，
+        命中标记 in_comment=True 并降低置信度，避免与可执行代码混同。
+        """
+        comment_key_patterns = {
+            "hardcoded_crypto_key": (
+                r"(?:aes|des|rsa|sm[234]|encrypt|decrypt|cipher|secret)?[_-]?(?:key|iv)\s*[:=]\s*['\"]?[A-Za-z0-9+/=_-]{8,}['\"]?",
+                Severity.HIGH,
+                "CWE-798",
+            ),
+            "hardcoded_credential": (
+                r"(?:pwd|pass|passwd|password|admin|root|user(?:name)?)\s*[:=]\s*['\"]?[A-Za-z0-9!@#$%^&*_.-]{4,}['\"]?",
+                Severity.MEDIUM,
+                "CWE-615",
+            ),
+            "sensitive_endpoint": (
+                r"[/\"'][^\"'\s]*/(?:no-?login|reset|setpwd|updatepwd|forcelogin)[^\"'\s]*",
+                Severity.LOW,
+                "CWE-1059",
+            ),
+        }
+        results: List[ScanResult] = []
+        for file_path in files:
+            try:
+                content, preprocess = self._content_for_scan(file_path)
+                if not content:
+                    continue
+                lines = content.split("\n")
+                for line_num, line in enumerate(lines, 1):
+                    if not self._is_comment_line(line):
+                        continue
+                    for name, (pattern, severity, cwe) in comment_key_patterns.items():
+                        if re.search(pattern, line, re.IGNORECASE):
+                            metadata = {
+                                "category": "AUTH_FRONTEND",
+                                "confidence": 0.5,
+                                "entropy": self._calculate_entropy(line),
+                                "scanner": "js_scanner",
+                                "in_comment": True,
+                                "comment_lead": True,
+                            }
+                            metadata.update(preprocess.location_metadata(line_num))
+                            results.append(ScanResult(
+                                tool=ScanTool.JS_SCANNER,
+                                rule_id=f"js.comment.{name}",
+                                file=str(file_path),
+                                line=1 if preprocess.used_beautifier else line_num,
+                                code=line.strip()[:200],
+                                severity=severity,
+                                message=f"注释行疑似敏感线索({name})：需确认是否仍有效/在线",
+                                cwe=cwe,
+                                metadata=metadata,
+                            ))
+                self._file_cache.pop(str(file_path), None)
+            except Exception as e:
+                logger.error(f"Error scanning comment secrets in {file_path}: {e}")
         return results
 
     async def _check_npm_audit(self, project_dir: Path) -> List[ScanResult]:

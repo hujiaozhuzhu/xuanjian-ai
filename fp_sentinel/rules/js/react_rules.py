@@ -137,7 +137,11 @@ REACT_SECURITY_RULES = [
         description="React 组件中使用 eval() 或 new Function() 动态执行代码",
         severity="CRITICAL",
         confidence=0.9,
-        code_pattern=r"\b(?:eval|Function)\s*\(",
+        # FIX(v6.0): 规则编译默认带 re.IGNORECASE，原 `\b(?:eval|Function)\s*\(`
+        # 会把 JS 关键字 `function (e)` 误判为 `Function(`，在登录口文件上刷出
+        # 上百条 CRITICAL 误报。此处对 Function 局部关闭忽略大小写，并要求
+        # `new Function(` 才命中（`new function()` 非法）。
+        code_pattern=r"\beval\s*\(|new\s+(?-i:Function)\s*\(",
         category="REACT_INJECTION",
         cwe="CWE-95",
         owasp="A03:2021 - Injection",

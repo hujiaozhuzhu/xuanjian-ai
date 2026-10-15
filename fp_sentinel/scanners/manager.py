@@ -28,6 +28,41 @@ JS_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
 # Go 文件扩展名
 GO_EXTENSIONS = {".go"}
 
+# 语言别名归一化表。
+# 背景：CLI 帮助长期只宣传 java/python/go/auto，用户传 `--lang js` 时
+# 旧实现落到 else 分支只选 Semgrep，内置 JSScanner 从不执行，导致
+# 「机检 0 命中」被误读为「扫描过、无问题」。此处统一入口别名。
+LANGUAGE_ALIASES = {
+    "js": "javascript",
+    "jsx": "javascript",
+    "mjs": "javascript",
+    "cjs": "javascript",
+    "ecmascript": "javascript",
+    "node": "javascript",
+    "nodejs": "javascript",
+    "ts": "typescript",
+    "tsx": "typescript",
+    "py": "python",
+    "py3": "python",
+    "golang": "go",
+    "jsp": "java",
+}
+
+# 归一化后支持的规范语言集合。
+CANONICAL_LANGUAGES = {"auto", "java", "python", "javascript", "typescript", "go", "php"}
+
+
+def normalize_language(language: Optional[str]) -> str:
+    """把用户输入的语言别名归一化为规范语言名。
+
+    无输入或未知值原样返回（由后续 _select_scanners 决定降级行为），
+    保证向后兼容：旧调用方传 "auto"/"java" 等规范值时行为不变。
+    """
+    if not language:
+        return "auto"
+    normalized = language.strip().lower()
+    return LANGUAGE_ALIASES.get(normalized, normalized)
+
 
 class ScannerManager:
     """扫描器管理器"""
@@ -114,6 +149,9 @@ class ScannerManager:
         Returns:
             List[ScanResult]: 聚合后的扫描结果
         """
+        # 语言别名归一化（js -> javascript 等），必须在 auto 检测与选型之前。
+        language = normalize_language(language)
+
         # 自动检测语言
         if language == "auto":
             language = self._detect_language(target_path)
@@ -215,6 +253,7 @@ class ScannerManager:
         executed_names = [
             getattr(tool, "value", str(tool)) for tool, _ in available_scanners
         ]
+        coverage = self.collect_coverage()
         if failures:
             status = "failed" if not all_results else "partial"
             self.last_execution = self._new_execution_state(
@@ -227,6 +266,7 @@ class ScannerManager:
                 completed_at=datetime.now(timezone.utc).isoformat(),
                 duration_ms=round((time.monotonic() - started_monotonic) * 1000, 3),
                 legacy_status="incomplete" if status == "partial" else None,
+                coverage=coverage,
             )
         else:
             self.last_execution = self._new_execution_state(
@@ -238,6 +278,7 @@ class ScannerManager:
                 started_at=started_at,
                 completed_at=datetime.now(timezone.utc).isoformat(),
                 duration_ms=round((time.monotonic() - started_monotonic) * 1000, 3),
+                coverage=coverage,
             )
 
         return all_results
@@ -296,6 +337,7 @@ class ScannerManager:
         completed_at: Optional[str] = None,
         duration_ms: Optional[float] = None,
         legacy_status: Optional[str] = None,
+        coverage: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """创建 JSON 可序列化的执行状态并兼容旧字段。"""
         state = {
@@ -313,9 +355,41 @@ class ScannerManager:
             "completed_at": completed_at,
             "duration_ms": duration_ms,
         }
+        if coverage is not None:
+            state["coverage"] = coverage
         if legacy_status is not None:
             state["legacy_status"] = legacy_status
         return state
+
+    def collect_coverage(self) -> Dict[str, Any]:
+        """聚合各扫描器上报的覆盖率/免责信息（v6.0）。
+
+        用于「0 命中免责块」：即使零发现，也要明确声明未覆盖面与
+        人工不可省略项，避免把「扫过」误读成「安全」。
+        """
+        merged: Dict[str, Any] = {
+            "findings": 0,
+            "business_files": 0,
+            "vendor_files": 0,
+            "skipped_files": [],
+            "vendor_libraries": [],
+            "uncovered": [],
+            "disclaimers": [],
+        }
+        for scanner in self.scanners.values():
+            cov = getattr(scanner, "last_coverage", None)
+            if not isinstance(cov, dict) or not cov:
+                continue
+            merged["findings"] += int(cov.get("findings", 0) or 0)
+            merged["business_files"] += int(cov.get("business_files", 0) or 0)
+            merged["vendor_files"] += int(cov.get("vendor_files", 0) or 0)
+            merged["skipped_files"].extend(cov.get("skipped_files", []) or [])
+            merged["vendor_libraries"].extend(cov.get("vendor_libraries", []) or [])
+            merged["uncovered"].extend(cov.get("uncovered", []) or [])
+            merged["disclaimers"].extend(cov.get("disclaimers", []) or [])
+        merged["uncovered"] = list(dict.fromkeys(merged["uncovered"]))
+        merged["disclaimers"] = list(dict.fromkeys(merged["disclaimers"]))
+        return merged
 
     @staticmethod
     def _result_dedup_key(result: ScanResult) -> str:
