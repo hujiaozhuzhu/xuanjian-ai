@@ -114,9 +114,15 @@ class Database:
         self._conn = await aiosqlite.connect(self.db_path)
         self._conn.row_factory = aiosqlite.Row
 
-        # 启用 WAL 模式
+        # 启用 WAL 模式（v6.1: WAL 在部分 Windows 路径/网络盘/被占用场景会失败，
+        # 此时降级为默认 journal 模式并告警，不再让整条命令以裸 traceback 结束）
         if self.wal_mode:
-            await self._conn.execute("PRAGMA journal_mode=WAL")
+            try:
+                await self._conn.execute("PRAGMA journal_mode=WAL")
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "WAL 模式启用失败，降级为默认 journal 模式（功能不受影响）: %s", exc
+                )
 
         # 其他优化
         await self._conn.execute("PRAGMA foreign_keys=ON")

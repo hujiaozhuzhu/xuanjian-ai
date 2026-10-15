@@ -97,6 +97,9 @@ class SemgrepScanner(BaseScanner):
         self.timeout = self.config.get("timeout", 300)
         self.max_memory = self.config.get("max_memory", 512)
         self.jobs = self.config.get("jobs", 2)
+        # v6.1: 单规则超时（秒）与大文件上限，避免个别巨型库文件拖垮全量扫描
+        self.rule_timeout = self.config.get("rule_timeout", 10)
+        self.max_target_bytes = self.config.get("max_target_bytes", 1_000_000)
         self.available = shutil.which("semgrep") is not None
         self.unavailable_reason: Optional[str] = None
         if not self.available:
@@ -112,6 +115,8 @@ class SemgrepScanner(BaseScanner):
         language: Optional[str] = None,
         rulesets: Optional[List[str]] = None,
         config_files: Optional[List[str]] = None,
+        exclude_paths: Optional[List[str]] = None,
+        target_files: Optional[List[str]] = None,
         **kwargs
     ) -> List[ScanResult]:
         """
@@ -122,6 +127,10 @@ class SemgrepScanner(BaseScanner):
             language: 语言(java/python/go)
             rulesets: 规则集列表
             config_files: 自定义规则文件列表
+            exclude_paths: 需排除的路径（注入 semgrep --exclude）
+            target_files: 显式目标文件清单（v6.1：管理器传入的"业务文件"清单，
+                用于跳过 jquery/crypto-js 等第三方库；实测 --exclude 对显式
+                文件目标不生效，故改为直接只传业务文件）
 
         Returns:
             List[ScanResult]: 扫描结果
@@ -134,7 +143,7 @@ class SemgrepScanner(BaseScanner):
             return []
 
         cmd = self._build_command(
-            target_path, language, rulesets, config_files
+            target_path, language, rulesets, config_files, exclude_paths, target_files
         )
 
         try:
@@ -168,7 +177,17 @@ class SemgrepScanner(BaseScanner):
             logger.warning(self.unavailable_reason)
             return []
         except asyncio.TimeoutError:
-            message = f"Semgrep scan timed out after {self.timeout}s"
+            # v6.1: 超时必须回收子进程，避免留下僵死 semgrep 持续占用 CPU
+            try:
+                proc.kill()
+                await proc.wait()
+            except Exception:  # pragma: no cover - 防御性
+                pass
+            message = (
+                f"Semgrep scan timed out after {self.timeout}s"
+                f"（已排除 {len(exclude_paths or [])} 个第三方库文件；"
+                f"如仍超时请调低 --timeout/--max-target-bytes 或只扫业务子目录）"
+            )
             self._execution_failed("TIMEOUT", message)
             logger.error(message)
             return []
@@ -205,6 +224,8 @@ class SemgrepScanner(BaseScanner):
         language: Optional[str],
         rulesets: Optional[List[str]],
         config_files: Optional[List[str]],
+        exclude_paths: Optional[List[str]] = None,
+        target_files: Optional[List[str]] = None,
     ) -> List[str]:
         """构建 Semgrep 命令
 
@@ -269,12 +290,26 @@ class SemgrepScanner(BaseScanner):
         if not config_entries and language and language != "auto":
             cmd.extend(["--lang", language])
 
-        # 忽略路径
-        ignore_paths = self.config.get("ignore_paths", [])
+        # 忽略路径（配置 + v6.1 管理器传入的第三方库文件清单）
+        ignore_paths = list(self.config.get("ignore_paths", []) or [])
+        for p in exclude_paths or []:
+            if p not in ignore_paths:
+                ignore_paths.append(p)
         for p in ignore_paths:
             cmd.extend(["--exclude", p])
 
-        cmd.append(target_path)
+        # v6.1: 单规则超时与大文件上限，保证"慢规则不拖垮全局"
+        if self.rule_timeout and self.rule_timeout > 0:
+            cmd.extend(["--timeout", str(int(self.rule_timeout))])
+        if self.max_target_bytes and self.max_target_bytes > 0:
+            cmd.extend(["--max-target-bytes", str(int(self.max_target_bytes))])
+
+        # v6.1: 只扫业务文件（第三方库已由 SCA 覆盖）。
+        # 实测 semgrep 的 --exclude 对"显式文件目标"不生效，必须改为显式传业务清单。
+        if target_files:
+            cmd.extend(target_files)
+        else:
+            cmd.append(target_path)
         return cmd
 
     def _parse_output(self, output: str) -> List[ScanResult]:

@@ -159,13 +159,22 @@ INJECTION_RULES = [
     ),
     CustomRule(
         rule_id="js.injection.script-src",
-        description="动态加载外部脚本",
+        description="从可控来源动态加载脚本（script.src / createElement('script') / getScript）",
         severity="MEDIUM",
         confidence=0.6,
-        code_pattern=r"\.src\s*=.*\+",
+        # FIX(v6.1): 原 pattern `\.src\s*=.*\+` 会把 `<img>.src='data:image/...'+x`
+        # 误报为「动态加载外部脚本」（本轮 3/3 误报）。改为只认脚本上下文或
+        # 源自 location/document/window/请求参数的地址；并排除 data: 内联资源。
+        code_pattern=(
+            r"createElement\s*\(\s*['\"]script['\"]"
+            r"|\.getScript\s*\("
+            r"|\.src\s*=\s*[^;\n]{0,160}?(?:location\.|document\.(?:URL|referrer|location|cookie)"
+            r"|window\.location|window\.name|\.hash\b|\.search\b|params\.|query\.|req\.(?:query|body|params))"
+        ),
         category="INJECTION",
-        cwe="CWE-95",
+        cwe="CWE-79",
         owasp="A03:2021 - Injection",
+        false_positive_indicators=["data:image", "data:application", "data:text", "base64,"],
     ),
 ]
 
@@ -195,10 +204,17 @@ PROTOTYPE_POLLUTION_RULES = [
     ),
     CustomRule(
         rule_id="js.proto.bracket-notation",
-        description="动态属性访问可能导致原型污染",
-        severity="MEDIUM",
-        confidence=0.45,
-        code_pattern=r"\[.*\]\s*=.*\[.*\]",
+        description="显式 __proto__ / prototype / constructor 括号访问，存在原型污染风险",
+        severity="HIGH",
+        confidence=0.6,
+        # FIX(v6.1): 原 pattern `\[.*\]\s*=.*\[.*\]` 把 `dest[j]=src[i]`、`s[19]=...`、
+        # `result.digits[i]=...` 这类纯下标数组赋值全部误报为原型污染（本轮 7/7 误报）。
+        # 改为只认显式原型链键名访问；动态键合并由 object-assign-merge / deep-merge 覆盖。
+        code_pattern=(
+            r"__proto__"
+            r"|\[\s*['\"](?:__proto__|prototype)['\"]\s*\]"
+            r"|\bconstructor\s*\[\s*['\"]prototype['\"]\s*\]"
+        ),
         category="PROTOTYPE_POLLUTION",
         cwe="CWE-1321",
         owasp="A03:2021 - Injection",
@@ -252,10 +268,13 @@ CRYPTO_RULES = [
     ),
     CustomRule(
         rule_id="js.crypto.ecb-mode",
-        description="ECB 模式不安全，应使用 CBC/GCM",
-        severity="MEDIUM",
-        confidence=0.7,
-        code_pattern=r"mode:\s*['\"]?ECB",
+        description="ECB 模式不安全（无扩散、确定性加密），应使用 CBC/GCM",
+        severity="HIGH",
+        confidence=0.75,
+        # FIX(v6.1): 原 pattern `mode:\s*['\"]?ECB` 只认 `mode:'ECB'`，
+        # 真实写法 `{mode:CryptoJS.mode.ECB, padding:...}` 完全漏报（本轮点名项）。
+        # 现同时覆盖 CryptoJS.mode.ECB、mode:'ECB'、mode:ECB、mode.ECB。
+        code_pattern=r"(?:CryptoJS\.)?mode\s*[.:]\s*['\"]?ECB\b|['\"]?ECB['\"]?\s*mode",
         category="CRYPTO",
         cwe="CWE-327",
         owasp="A02:2021 - Cryptographic Failures",

@@ -116,9 +116,10 @@ KNOWN_LIB_VULNS: Dict[str, List[Tuple[str, str, str, str]]] = {
     "axios": [
         ("<1.6.0", "CVE-2023-45857", "跨站请求可泄露 XSRF token", "MEDIUM"),
     ],
-    "es6-promise": [
-        ("<4.2.4", "CVE-2018-14040", "原型污染继发问题（旧版）", "LOW"),
-    ],
+    # FIX(v6.1): 原先 es6-promise 被错误挂上 CVE-2018-14040（该 CVE 实际属于
+    # Bootstrap，属张冠李戴）。内置快照宁可标"无已知 CVE"，也不给错结论；
+    # 组件仍会被识别并输出版本信息，映射准确性由自检测试守住。
+    "es6-promise": [],
     "js-md5": [
         ("<99.0.0", "CWE-327", "组件为 MD5 弱散列实现；用于口令或完整性校验时不可接受", "MEDIUM"),
     ],

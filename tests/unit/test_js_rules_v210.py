@@ -230,11 +230,20 @@ class TestNodeRulePatterns:
 
 @pytest.fixture(scope="module")
 def scan_results():
+    if not (PLAYGROUND_DIR / "app.js").is_file():
+        pytest.skip(
+            f"缺少 JS 靶场样本 {PLAYGROUND_DIR}/app.js（仓库未附带 playground 目录），"
+            "本靶场用例跳过；真实靶场回归见 tests/unit/test_target-idc_regression.py"
+        )
     return _run_scan(PLAYGROUND_DIR / "app.js")
 
 
 @pytest.fixture(scope="module")
 def expected():
+    if not EXPECTED_FILE.is_file():
+        pytest.skip(
+            f"缺少期望基线 {EXPECTED_FILE}（仓库未附带 playground 目录），本靶场用例跳过"
+        )
     return json.loads(EXPECTED_FILE.read_text(encoding="utf-8"))
 
 

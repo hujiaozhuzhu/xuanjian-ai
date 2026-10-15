@@ -10,6 +10,7 @@ import logging
 import time
 from copy import deepcopy
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from .base import (
     ScannerParseError,
@@ -83,6 +84,8 @@ class ScannerManager:
         )
         self.scanners = {}
         self.last_execution = self._new_execution_state("idle", None, [], {})
+        # v6.1: 本次扫描排除的第三方库文件（传导给全量规则扫描器）
+        self._last_vendor_excludes: List[str] = []
         self._init_scanners()
 
     def _init_scanners(self):
@@ -152,6 +155,9 @@ class ScannerManager:
         # 语言别名归一化（js -> javascript 等），必须在 auto 检测与选型之前。
         language = normalize_language(language)
 
+        # v6.1: 每次扫描重置第三方库排除清单
+        self._last_vendor_excludes = []
+
         # 自动检测语言
         if language == "auto":
             language = self._detect_language(target_path)
@@ -202,7 +208,24 @@ class ScannerManager:
             logger.warning("No scanners available for the target")
             return []
 
-        tasks = [scanner.scan(target_path, language=language, **kwargs) for _, scanner in available_scanners]
+        # v6.1: 先做第三方库分流，把"业务文件清单"显式传给扫描器（尤其 Semgrep）。
+        # 第一轮复盘的 300s 固定超时根因就在这里：vendor_detector 只在 js_scanner
+        # 内部消费，semgrep 仍对 jquery(285KB)+crypto-js(192KB) 跑全量 registry 规则。
+        # 注意：实测 --exclude 对显式文件目标不生效，必须改为只传业务文件。
+        business_targets, vendor_excludes = self._vendor_split(target_path)
+        dispatch_kwargs = dict(kwargs)
+        # 目标文件过多时命令行会长到不可用，此时退回目录扫描（仅注入排除项）
+        if business_targets and len(business_targets) <= 300:
+            dispatch_kwargs["target_files"] = business_targets
+            logger.info(
+                f"库分流传导：semgrep 只扫 {len(business_targets)} 个业务文件，"
+                f"跳过 {len(vendor_excludes)} 个第三方库文件"
+            )
+        elif vendor_excludes:
+            dispatch_kwargs["exclude_paths"] = vendor_excludes
+            logger.info(f"库分流传导（排除模式）：排除 {len(vendor_excludes)} 个第三方库文件")
+
+        tasks = [scanner.scan(target_path, language=language, **dispatch_kwargs) for _, scanner in available_scanners]
         results_lists = await asyncio.gather(*tasks, return_exceptions=True)
 
         # 聚合结果，去重
@@ -369,10 +392,12 @@ class ScannerManager:
         """
         merged: Dict[str, Any] = {
             "findings": 0,
+            "unique_locations": 0,
             "business_files": 0,
             "vendor_files": 0,
             "skipped_files": [],
             "vendor_libraries": [],
+            "vendor_excluded_files": list(self._last_vendor_excludes),
             "uncovered": [],
             "disclaimers": [],
         }
@@ -381,6 +406,9 @@ class ScannerManager:
             if not isinstance(cov, dict) or not cov:
                 continue
             merged["findings"] += int(cov.get("findings", 0) or 0)
+            merged["unique_locations"] += int(
+                cov.get("unique_locations", cov.get("findings", 0)) or 0
+            )
             merged["business_files"] += int(cov.get("business_files", 0) or 0)
             merged["vendor_files"] += int(cov.get("vendor_files", 0) or 0)
             merged["skipped_files"].extend(cov.get("skipped_files", []) or [])
@@ -475,6 +503,56 @@ class ScannerManager:
             return "java"
 
         return "java"  # 默认 Java
+
+    def _vendor_exclude_paths(self, target_path: str) -> List[str]:
+        """计算第三方库文件路径（v6.1）。保留旧名以兼容既有调用。"""
+        _, vendor = self._vendor_split(target_path)
+        return vendor
+
+    def _vendor_split(self, target_path: str) -> Tuple[List[str], List[str]]:
+        """把目标目录的 JS/TS 文件拆成 (业务文件, 第三方库文件)（v6.1）。
+
+        仅做文件头启发式判定，且跳过 node_modules/.git 等目录，避免为了
+        分流反而引入大开销。判定失败时返回空列表（不影响扫描）。
+        """
+        import os
+
+        try:
+            from .vendor_detector import split_files
+        except ImportError:  # pragma: no cover - 防御性
+            return [], []
+
+        path = Path(target_path)
+        if not path.exists():
+            return [], []
+
+        skip_dirs = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".venv"}
+        files: List[Path] = []
+        max_files = 2000
+
+        if path.is_file():
+            if path.suffix.lower() in JS_EXTENSIONS:
+                files.append(path)
+        else:
+            for root, dirs, names in os.walk(path):
+                dirs[:] = [d for d in dirs if d not in skip_dirs]
+                for name in names:
+                    if Path(name).suffix.lower() in JS_EXTENSIONS:
+                        files.append(Path(root) / name)
+                if len(files) >= max_files:
+                    break
+
+        if not files:
+            return [], []
+        try:
+            business, vendors = split_files(files)
+        except Exception as exc:  # pragma: no cover - 防御性
+            logger.warning(f"库分流失败，跳过分流: {exc}")
+            return [], []
+        business_paths = [str(p) for p in business]
+        vendor_paths = [v.path for v in vendors if getattr(v, "path", None)]
+        self._last_vendor_excludes = vendor_paths
+        return business_paths, vendor_paths
 
     def _select_scanners(self, language: str) -> List[ScanTool]:
         """根据语言选择扫描器

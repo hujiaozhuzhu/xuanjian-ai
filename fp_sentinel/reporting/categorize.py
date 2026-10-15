@@ -217,15 +217,84 @@ def _summary(finding: Any) -> Dict[str, Any]:
     }
 
 
-def group_findings(findings: Optional[Iterable[Any]]) -> SectionedFindings:
+def _meta(finding: Any) -> Dict[str, Any]:
+    """读取条目的 metadata（dict 或对象），非 Mapping 时返回空 dict。"""
+    if isinstance(finding, Mapping):
+        value = finding.get("metadata")
+    else:
+        value = getattr(finding, "metadata", None)
+    return value if isinstance(value, Mapping) else {}
+
+
+def _with_same_location_rules(finding: Any, rule_ids: List[str]) -> Any:
+    """把同位置规则列表写入条目（dict 复制 / 对象浅改 metadata）。"""
+    if isinstance(finding, Mapping):
+        copy = dict(finding)
+        meta = dict(copy.get("metadata") or {})
+        meta["same_location_rules"] = rule_ids
+        copy["metadata"] = meta
+        return copy
+    try:
+        meta = dict(getattr(finding, "metadata", None) or {})
+        meta["same_location_rules"] = rule_ids
+        finding.metadata = meta
+    except Exception:  # pragma: no cover - 不可变对象兜底
+        pass
+    return finding
+
+
+def dedupe_by_location(findings: List[Any]) -> List[Any]:
+    """同位置多规则只保留主条目，并把同位置规则并入主条目（v6.1）。
+
+    第二轮复盘要求「同文件同行多规则去重/合并」；扫描层改为**非破坏性标注**
+    （保留全部条目，见 ``JSScanner._annotate_same_location``），去重放在报告
+    渲染这一层：既得到"独立位置数"，也不让只认 rule_id 的自动化丢规则。
+    """
+    groups: Dict[str, List[Any]] = {}
+    order: List[str] = []
+    passthrough: List[Any] = []
+
+    for finding in findings:
+        group = _meta(finding).get("location_group_id")
+        if not group:
+            passthrough.append(finding)
+            continue
+        key = str(group)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(finding)
+
+    output: List[Any] = []
+    for key in order:
+        items = groups[key]
+        if len(items) == 1:
+            output.append(items[0])
+            continue
+        primary = next(
+            (i for i in items if _meta(i).get("is_location_primary")), items[0]
+        )
+        rule_ids = sorted({_field(i, "rule_id") for i in items if _field(i, "rule_id")})
+        output.append(_with_same_location_rules(primary, rule_ids))
+    return output + passthrough
+
+
+def group_findings(
+    findings: Optional[Iterable[Any]], dedupe_locations: bool = True
+) -> SectionedFindings:
     """按「硬编码 → 弱加密 → 构造链」固定顺序分组。
 
     三节始终存在；空节保留并由渲染层显式写「本次未发现」。
+    ``dedupe_locations`` 开启时同位置多规则只计一次（保留最高等级条目，
+    并把该位置的全部规则写入 ``metadata.same_location_rules``）。
     """
     result = SectionedFindings()
     if not findings:
         return result
-    for finding in findings:
+    items = list(findings)
+    if dedupe_locations:
+        items = dedupe_by_location(items)
+    for finding in items:
         section = classify(finding)
         result.sections[section].append(finding)
     for key in SECTION_ORDER:
@@ -240,6 +309,7 @@ def section_order() -> Tuple[str, ...]:
 
 __all__ = [
     "SECTION_CHAIN",
+    "dedupe_by_location",
     "SECTION_HARDCODED",
     "SECTION_ORDER",
     "SECTION_TITLES",

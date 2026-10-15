@@ -8,6 +8,7 @@
 import asyncio
 import json
 import os
+import sys
 import time
 import logging
 from pathlib import Path
@@ -18,7 +19,7 @@ from rich.table import Table
 from rich.panel import Panel
 from rich import box
 
-from .. import __version__
+from .. import __version__, version_mismatch_warning
 from ..config import load_config, expand_db_path
 from ..rules.rule_registry import get_registry
 from ..models import ScanTool, Finding
@@ -392,8 +393,11 @@ def scan(
     # 避免再次出现「以为扫了 JS，其实只跑了 Semgrep」的静默漏扫。
     raw_language = language
     language = normalize_language(language)
-    if raw_language and raw_language.strip().lower() != language and raw_language != "auto":
-        console.print(f"[dim]语言别名: {raw_language} -> {language}[/dim]")
+    alias_note = (
+        f"语言别名: {raw_language} -> {language}"
+        if raw_language and raw_language.strip().lower() != language and raw_language != "auto"
+        else None
+    )
 
     async def _run():
         _setup_logging(verbose)
@@ -456,9 +460,23 @@ def scan(
         manager = ScannerManager(config.scanners)
         normalizer = ResultNormalizer()
 
-        console.print(f"\n[bold]🔍 正在扫描: {project_path}[/bold]")
-        console.print(f"   语言: {language}  可用扫描器: {manager.get_available_scanners()}\n")
-        console.print(f"   执行清单: {execution_manifest['run_id']} ({execution_manifest['manifest_sha256'][:12]}…)\n")
+        # v6.1: json/sarif 模式下人类可读信息改走 stderr，保证 stdout 可被
+        # 管道直接 json.load（此前横幅/覆盖率/告警都混在 stdout，机器无法消费）。
+        machine_mode = output_format in ("json", "sarif")
+        diag = create_console(sys.stderr) if machine_mode else console
+
+        diag.print(f"\n[bold]玄鉴 v{__version__} 正在扫描: {project_path}[/bold]")
+        if alias_note:
+            diag.print(f"[dim]{alias_note}[/dim]")
+        _vm = version_mismatch_warning()
+        if _vm:
+            diag.print(f"[yellow][WARN] {_vm}[/yellow]")
+        diag.print(f"   语言: {language}  可用扫描器: {manager.get_available_scanners()}\n")
+        # v6.1: 自报规则包加载路径与哈希，避免"跑了旧版/旧规则"无从确认
+        _rules_dir = getattr(registry, "rules_dir", None)
+        _rules_hash = str(execution_manifest.get("rules_hash", ""))[:12]
+        diag.print(f"   规则包: {_rules_dir}  hash={_rules_hash}…\n")
+        diag.print(f"   执行清单: {execution_manifest['run_id']} ({execution_manifest['manifest_sha256'][:12]}…)\n")
         # 执行扫描
         start = time.time()
         scan_results = await manager.scan(
@@ -472,14 +490,14 @@ def scan(
         findings = normalizer.normalize_many(scan_results)
         findings = normalizer.deduplicate(findings)
 
-        console.print(f"[green]✓ 扫描完成[/green]  耗时 {duration:.1f}s  发现 {len(findings)} 个问题\n")
+        diag.print(f"[green]✓ 扫描完成[/green]  耗时 {duration:.1f}s  发现 {len(findings)} 个问题\n")
         for message in manager.get_unavailable_scanner_messages():
-            console.print(f"[yellow][WARN] {message}[/yellow]")
+            diag.print(f"[yellow][WARN] {message}[/yellow]")
         for message in manager.get_runtime_warnings():
-            console.print(f"[yellow][WARN] {message}[/yellow]")
+            diag.print(f"[yellow][WARN] {message}[/yellow]")
 
         # 覆盖率 / 0 命中免责块（v6.0）：即使零发现也要声明未覆盖面
-        _print_coverage(manager, len(findings))
+        _print_coverage(manager, len(findings), diag)
 
         # 输出
         if output_format == "json":
@@ -490,7 +508,8 @@ def scan(
             _output_table(findings)
 
         if results_file:
-            _write_structured_results(findings, output_format, results_file)
+            _write_structured_results(findings, output_format, results_file, out=diag)
+            _write_run_manifest(results_file, execution_manifest, manager, diag)
 
         # 保存到数据库
         scan_id = None
@@ -517,17 +536,21 @@ def scan(
                 kg_enabled=kg,
                 kg_version=kg_version,
                 kg_top_k=kg_top_k,
+                out=diag,
             )
 
     asyncio.run(_run())
 
 
-def _print_coverage(manager: "ScannerManager", finding_count: int) -> None:
+def _print_coverage(manager: "ScannerManager", finding_count: int, out=None) -> None:
     """打印覆盖率与 0 命中免责块（v6.0）。
 
     这是复盘中「0 命中无任何提示」的直接对策：无论是否有发现，都列出
     已扫业务文件数、分离的库文件、未覆盖面与人工不可省略项。
+
+    v6.1: 支持传入输出通道（json/sarif 模式下走 stderr）。
     """
+    console_ = out if out is not None else console
     try:
         coverage = manager.collect_coverage()
     except Exception:
@@ -537,31 +560,55 @@ def _print_coverage(manager: "ScannerManager", finding_count: int) -> None:
 
     business = coverage.get("business_files", 0)
     vendor = coverage.get("vendor_files", 0)
+    unique = coverage.get("unique_locations") or finding_count
     libs = coverage.get("vendor_libraries", [])
     if business or vendor:
-        console.print(
+        console_.print(
             f"[dim]覆盖率: 业务文件 {business} 个 / 分离库文件 {vendor} 个 / "
-            f"已扫 {finding_count} 项[/dim]"
+            f"发现 {finding_count} 条（独立位置 {unique} 处）[/dim]"
         )
     for lib in libs:
         ver = lib.get("version") or "未知版本"
-        console.print(f"[dim]  · 库 {lib.get('library')}@{ver}[/dim]")
+        console_.print(f"[dim]  · 库 {lib.get('library')}@{ver}[/dim]")
 
     uncovered = coverage.get("uncovered", [])
     disclaimers = coverage.get("disclaimers", [])
     if finding_count == 0:
-        console.print(
+        console_.print(
             "\n[yellow]⚠ 0 命中免责声明：未发现不等于安全，前端场景机检信息量有限，"
             "只当线索不当结论。[/yellow]"
         )
     if uncovered:
-        console.print("[yellow]未覆盖/须人工确认：[/yellow]")
+        console_.print("[yellow]未覆盖/须人工确认：[/yellow]")
         for item in uncovered:
-            console.print(f"  - {item}")
+            console_.print(f"  - {item}")
     if finding_count == 0 and disclaimers:
         for item in disclaimers:
-            console.print(f"[dim]  ! {item}[/dim]")
-    console.print()
+            console_.print(f"[dim]  ! {item}[/dim]")
+    console_.print()
+
+
+def _write_run_manifest(results_file: str, execution_manifest: dict, manager, out=None) -> None:
+    """把执行清单 + 覆盖率写成结构化 sidecar（v6.1）。
+
+    背景（第二轮复测 P0-4 残留）：覆盖率/未覆盖块只存在于人类可读输出，
+    JSON 顶层是裸 findings 数组，CI 拿不到"业务/库文件数、未覆盖块"。
+    这里以 `<results>.manifest.json` 旁路输出，保持既有裸数组契约不变。
+    """
+    console_ = out if out is not None else console
+    try:
+        coverage = manager.collect_coverage()
+        payload = {
+            "execution_manifest": execution_manifest,
+            "coverage": coverage,
+            "vendor_excluded_files": list(getattr(manager, "_last_vendor_excludes", []) or []),
+        }
+        path = Path(str(results_file) + ".manifest.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        console_.print(f"[dim]执行清单/覆盖率已写入: {path}[/dim]")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"写入执行清单 sidecar 失败: {exc}")
 
 
 def _output_table(findings: List[Finding]) -> None:
@@ -611,7 +658,7 @@ def _output_sarif(findings: List[Finding]) -> None:
 
 
 def _write_structured_results(
-    findings: List[Finding], output_format: str, results_file: str
+    findings: List[Finding], output_format: str, results_file: str, out=None
 ) -> None:
     """将 JSON/SARIF 结果写入显式指定的文件，不复用报告目录参数。"""
     if output_format not in ("json", "sarif"):
@@ -627,7 +674,7 @@ def _write_structured_results(
     else:
         payload = [finding.model_dump(mode="json") for finding in findings]
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    console.print(f"[dim]结构化结果已写入: {path}[/dim]")
+    (out or console).print(f"[dim]结构化结果已写入: {path}[/dim]")
 
 
 def _format_location(finding: Finding) -> str:
@@ -650,6 +697,7 @@ async def _save_findings(
     language: str,
     duration: float,
     config,
+    out=None,
 ) -> None:
     """保存扫描结果到数据库"""
     db_path = expand_db_path(config.database.path)
@@ -677,7 +725,7 @@ async def _save_findings(
 
         # 保存 findings
         count = await finding_repo.bulk_create(findings, scan_id=history.scan_id)
-        console.print(f"[dim]已保存 {count} 条结果到数据库 ({db_path})[/dim]")
+        (out or console).print(f"[dim]已保存 {count} 条结果到数据库 ({db_path})[/dim]")
         return history.scan_id
 
 
@@ -692,33 +740,53 @@ async def _generate_reports(
     kg_enabled: bool = False,
     kg_version: str = "unversioned",
     kg_top_k: int = 5,
+    out=None,
 ) -> None:
-    """生成合规/攻防 Markdown 报告（v2.2.0 核一 + 核二 + v2.5.1 知识图谱参考）"""
+    """生成合规/攻防 Markdown 报告（v2.2.0 核一 + 核二 + v2.5.1 知识图谱参考）
+
+    v6.1: ``out`` 可指定输出通道；json/sarif 模式下由调用方传入 stderr 控制台，
+    保证 stdout 只承载机器可解析载荷。
+    """
     from pathlib import Path as _Path
 
     from ..cli.attack_commands import build_attack_data, save_attack_records
     from ..reporting.compliance_report import compute_trend, generate_compliance_report
     from ..reporting.attack_report import generate_attack_report, write_report
 
+    console_ = out if out is not None else console
+
     project_name = _Path(project_path).name
     out = _Path(output_dir).resolve()
 
     kg_report_text = ""
 
-    async with get_database(
-        expand_db_path(config.database.path), config.database.wal_mode
-    ) as db:
-        finding_repo = FindingRepo(db)
-        history_repo = ScanHistoryRepo(db)
+    # v6.1: 报告生成与数据库解耦——数据库不可用时降级为纯文件模式，
+    # 不再让用户走完 5 分钟扫描后只收到一个 SQLite traceback。
+    ctx = get_database(expand_db_path(config.database.path), config.database.wal_mode)
+    db = None
+    try:
+        db = await ctx.__aenter__()
+    except Exception as exc:  # noqa: BLE001
+        console_.print(
+            f"[yellow][WARN] 数据库不可用，报告降级为纯文件模式"
+            f"（无历史趋势对比、攻防记录不落库）：{exc}[/yellow]"
+        )
+
+    try:
+        finding_repo = FindingRepo(db) if db is not None else None
+        history_repo = ScanHistoryRepo(db) if db is not None else None
 
         if report_kind in ("compliance", "all"):
-            trend = await compute_trend(
-                finding_repo,
-                history_repo,
-                project_path,
-                current_scan_id=scan_id,
-                current_findings=findings,
-            )
+            if db is not None:
+                trend = await compute_trend(
+                    finding_repo,
+                    history_repo,
+                    project_path,
+                    current_scan_id=scan_id,
+                    current_findings=findings,
+                )
+            else:
+                trend = _baseline_trend(findings)
             content = generate_compliance_report(
                 project=project_name,
                 project_path=project_path,
@@ -753,7 +821,7 @@ async def _generate_reports(
                 except Exception as e:  # noqa: BLE001
                     logger.warning(f"知识图谱增强失败(仅参考章节): {e}")
             path = write_report(content, str(out), "compliance_report.md")
-            console.print(f"[green]✓ 合规报告已生成: {path}[/green]")
+            console_.print(f"[green]✓ 合规报告已生成: {path}[/green]")
             kg_report_text = content
 
         if report_kind in ("attack", "all"):
@@ -769,17 +837,26 @@ async def _generate_reports(
                 poc_map=poc_map,
             )
             path = write_report(content, str(out), "attack_report.md")
-            console.print(f"[green]✓ 攻防报告已生成: {path}[/green]")
+            console_.print(f"[green]✓ 攻防报告已生成: {path}[/green]")
 
             # S5：攻防 PoC 数据落库记录 created_at（供 attack-purge 清理）
+            if db is not None:
+                try:
+                    n = await save_attack_records(
+                        db, project_path, findings,
+                        exploit_results, verify_results, poc_map,
+                    )
+                    console_.print(f"[dim]已记录 {n} 条攻防数据（30 天保留，attack-purge 可清理）[/dim]")
+                except Exception as e:  # noqa: BLE001
+                    logger.warning(f"攻防数据落库失败: {e}")
+            else:
+                logger.warning("数据库不可用，跳过攻防数据落库")
+    finally:
+        if db is not None:
             try:
-                n = await save_attack_records(
-                    db, project_path, findings,
-                    exploit_results, verify_results, poc_map,
-                )
-                console.print(f"[dim]已记录 {n} 条攻防数据（30 天保留，attack-purge 可清理）[/dim]")
+                await ctx.__aexit__(None, None, None)
             except Exception as e:  # noqa: BLE001
-                logger.warning(f"攻防数据落库失败: {e}")
+                logger.warning(f"关闭数据库连接失败: {e}")
 
     # —— 自动归档钩子 (v2.5.1 知识图谱) ——
     if kg_enabled and (kg_report_text or findings):
@@ -798,12 +875,36 @@ async def _generate_reports(
                     report_kind=report_kind,
                     duration_seconds=0.0,
                 )
-                console.print(
+                console_.print(
                     f"[dim]✓ 知识图谱归档: snapshot={result.get('snapshot_id')}  "
                     f"知识命中={result.get('knowledge_hits', 0)} CVE命中={result.get('cve_hits', 0)}[/dim]"
                 )
         except Exception as e:  # noqa: BLE001
             logger.warning(f"知识图谱归档失败: {e}")
+
+
+def _baseline_trend(findings: List[Finding]) -> dict:
+    """数据库不可用时的本地基线趋势（v6.1）。
+
+    与 compute_trend 保持同一结构，只是没有上一期数据；用于让报告在
+    纯文件模式下仍能完整渲染，而不是因为拿不到历史就崩溃。
+    """
+    by_sev: dict = {}
+    for f in findings or []:
+        sev = getattr(f, "severity", None)
+        key = getattr(sev, "value", sev) or "UNKNOWN"
+        by_sev[str(key)] = by_sev.get(str(key), 0) + 1
+    return {
+        "is_baseline": True,
+        "current": {"total": len(findings or []), "by_severity": by_sev},
+        "previous": {"total": 0, "by_severity": {}},
+        "new": list(findings or []),
+        "fixed": [],
+        "remaining": [],
+        "previous_scan_id": None,
+        "previous_time": None,
+        "degraded": True,
+    }
 
 
 def _fid(finding) -> Optional[str]:

@@ -115,12 +115,18 @@ AUTHZ_RULES = [
     ),
     _rule(
         rule_id="js.authfront.client-only-gate",
-        description="纯客户端门禁：用 checkbox/display/disabled 决定是否放行，服务端可能未校验",
+        description="纯客户端门禁：用 checkbox/disabled/style.display 决定是否放行，服务端可能未校验",
         severity="MEDIUM",
         confidence=0.5,
         category="AUTH_FRONTEND",
         cwe="CWE-602",
-        code_pattern=r"(?:is_?checked|\.checked|display\s*[:=]\s*['\"]?(?:none|block)|\.disabled\s*=\s*(?:true|false))\b",
+        # FIX(v6.1): 原 pattern 含 `display\s*[:=]\s*(?:none|block)`，会把 HTML 模板
+        # 字符串里的 CSS（style="...display:block"）误报为客户端门禁（本轮 2/2 误报）。
+        # 改为只认 JS 侧 .style.display 赋值。
+        code_pattern=(
+            r"(?:is_?checked|\.checked\b|\.style\.display\s*=\s*['\"]?(?:none|block)"
+            r"|\.disabled\s*=\s*(?:true|false))"
+        ),
     ),
     _rule(
         rule_id="js.authfront.key-echo",
@@ -147,18 +153,41 @@ AUTHZ_RULES = [
 CRYPTO_RULES = [
     _rule(
         rule_id="js.authfront.hardcoded-crypto-key",
-        description="字面量加密密钥（含注释行）：固定对称密钥可被离线破解/复用，注释中的密钥同样属于泄露",
+        description="字面量加密密钥（含注释行、含缺省兜底值）：固定对称密钥可被离线破解/复用",
         severity="HIGH",
         confidence=0.65,
         category="AUTH_FRONTEND",
         cwe="CWE-798",
         owasp="A02:2021",
+        # FIX(v6.1): 原 pattern 只认 `key = "literal"` 直接赋值，漏掉真实形态
+        # `var keyWord = keyWord || "<KEY-REDACTED>"`（注释行内的缺省兜底密钥）。
+        # 现覆盖三种形态：直接赋值 / 自兜底 `k = k || "lit"` / 通用 `|| "lit"` 兜底。
         code_pattern=(
-            r"(?:aes|des|rsa|sm[234]|encrypt|decrypt|cipher|secret)?[_-]?(?:key|Key|KEY)\s*[:=]\s*"
-            r"['\"][A-Za-z0-9+/=_-]{8,}['\"]"
+            r"(?:aes|des|rsa|sm[234]|encrypt|decrypt|cipher|secret)?[_-]?"
+            r"(?:key|iv|secret|salt|passphrase|pwd)\w*\s*[:=]\s*"
+            r"(?:[^;\n]{0,80}?\|\|\s*)?['\"][A-Za-z0-9+/=_.\-]{8,}['\"]"
         ),
-        false_positive_indicators=["placeholder", "yourkey", "****", "example"],
+        false_positive_indicators=[
+            "placeholder", "yourkey", "your_key", "****", "example",
+            "username", "onclick", "undefined", "null", "false", "true",
+        ],
         scan_comments=True,
+    ),
+    _rule(
+        rule_id="js.authfront.rsa-no-padding",
+        description="疑似教科书式 RSA / 自研 BigInt 大数加密（无 OAEP 填充），确定性加密可被重放与选择明文攻击",
+        severity="HIGH",
+        confidence=0.6,
+        category="AUTH_FRONTEND",
+        cwe="CWE-780",
+        owasp="A02:2021",
+        code_pattern=(
+            r"RSAUtils\s*\.\s*(?:encryptedString|decryptedString)"
+            r"|barrett\s*\.\s*powMod"
+            r"|RSAKey\s*\.\s*prototype\s*\.\s*(?:encrypt|decrypt)"
+            r"|new\s+RSAKey\s*\("
+        ),
+        scan_comments=False,
     ),
     _rule(
         rule_id="js.authfront.literal-iv",
@@ -197,12 +226,18 @@ CRYPTO_RULES = [
     ),
     _rule(
         rule_id="js.authfront.math-random-token",
-        description="用 Math.random() 生成 token/密钥/指纹等安全量，可预测",
+        description="用 Math.random() 生成 identifier/token/密钥等安全量，可预测",
         severity="MEDIUM",
         confidence=0.6,
         category="AUTH_FRONTEND",
         cwe="CWE-338",
-        code_pattern=r"Math\.random\(\)[^;]{0,60}(?:token|key|id|nonce|salt|uuid|sign|rand)",
+        # FIX(v6.1): 原 pattern 要求 token/id/uuid 关键字同行且只有向右 60 字符，
+        # 漏掉 `s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1)` 这种
+        # 「逐位生成标识」形态（uuid 左值在别处）。现补 substr/charAt/toString 生成形态。
+        code_pattern=(
+            r"(?:substr|charAt|slice|toString)\s*\([^);\n]{0,60}Math\.random\(\)"
+            r"|Math\.random\(\)[^;]{0,60}(?:substr|charAt|toString|token|nonce|salt|uuid|guid|sign|rand|key)"
+        ),
         scan_comments=True,
     ),
 ]
@@ -212,15 +247,18 @@ CRYPTO_RULES = [
 TAINT_RULES = [
     _rule(
         rule_id="js.authfront.dom-taint-sink",
-        description="疑似 DOM 型 XSS 数据流：jQuery 输入框取值(.val())流向 html/append/location/eval 等 sink",
+        description="疑似 DOM 型 XSS 数据流：jQuery 输入框取值(.val())流向 html/append/after/location/eval 等 sink",
         severity="HIGH",
-        confidence=0.5,
+        confidence=0.55,
         category="AUTH_FRONTEND",
         cwe="CWE-79",
         owasp="A03:2021",
+        # FIX(v6.1): 原 sink→source 窗口仅 80 字符，漏掉中文模板串（约 97 字符）的
+        # 真实可利用链 `$('#err').after('<p ...>'+$("#txtUserName").val()+'</a>')`。
+        # 窗口放宽到 200 并允许同语句跨字符；两向均保留。
         code_pattern=(
-            r"\.val\(\)[^;]{0,80}?(?:\.(?:html|append|after|before|prepend|replaceWith)\s*\(|location\.(?:href|assign|replace)|\.innerHTML\s*=|eval\s*\()"
-            r"|(?:\.(?:html|append|after|before)\s*\(|location\.(?:href|assign|replace)\s*=?|eval\s*\()[^;]{0,80}?\.val\(\)"
+            r"\.val\(\)[^;]{0,200}?(?:\.(?:html|append|after|before|prepend|replaceWith)\s*\(|location\.(?:href|assign|replace)|\.innerHTML\s*=|eval\s*\(|document\.write\s*\()"
+            r"|(?:\.(?:html|append|after|before|prepend|replaceWith)\s*\(|location\.(?:href|assign|replace)\s*=?|eval\s*\(|document\.write\s*\()[^;]{0,200}?\.val\(\)"
         ),
     ),
     _rule(
@@ -235,12 +273,20 @@ TAINT_RULES = [
     ),
     _rule(
         rule_id="js.authfront.thirdparty-baseurl",
-        description="第三方默认 baseUrl / CDN 域名，需确认 SRI 与 CSP 有效性",
+        description="硬编码的第三方服务地址 / 默认 baseUrl，需确认供应链可信度、SRI 与 CSP 有效性",
         severity="LOW",
         confidence=0.5,
         category="AUTH_FRONTEND",
         cwe="CWE-1104",
-        code_pattern=r"https?://(?:cdn\.|unpkg\.com|cdnjs\.|jsdelivr\.|ajax\.googleapis\.com|bootcss\.com)",
+        # FIX(v6.1): 原 pattern 是固定域名枚举（cdn/unpkg/jsdelivr…），漏掉目标实际
+        # 使用的 `baseUrl:"https://captcha.anji-plus.com/captcha-api"`。改为
+        # 「配置型字段名 + 硬编码公网 http(s) 地址」的模式匹配，排除本地/内网。
+        code_pattern=(
+            r"(?:baseUrl|baseURL|base_url|apiUrl|apiURL|apiBase|serverUrl|serviceUrl|"
+            r"captchaUrl|host|domain|endpoint)\s*[:=]\s*['\"]https?://"
+            r"(?!(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]))[^'\"]+['\"]"
+        ),
+        false_positive_indicators=["example.com", "your-domain", "placeholder"],
     ),
 ]
 

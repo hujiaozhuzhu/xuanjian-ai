@@ -19,6 +19,7 @@ import json
 import logging
 import math
 import re
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -70,6 +71,9 @@ SEVERITY_MAP = {
     "INFO": Severity.INFO,
 }
 
+# 严重度排序权重（同位置合并时用于保留最高等级）
+_SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "INFO": 4}
+
 # 敏感信息正则模式
 SENSITIVE_PATTERNS = {
     "aws_key": (r"AKIA[0-9A-Z]{16}", Severity.CRITICAL),
@@ -98,6 +102,8 @@ class JSScanner(BaseScanner):
         self._preprocess_warnings: List[str] = []
         # v6.0: 覆盖率与免责信息（0 命中免责块的数据来源）
         self.last_coverage: Dict[str, Any] = {}
+        # v6.1: 同文件同行多规则合并（消除重复计数）
+        self.merge_same_location: bool = self.config.get("merge_same_location", True)
 
     def get_tool_type(self) -> ScanTool:
         return ScanTool.JS_SCANNER
@@ -162,6 +168,10 @@ class JSScanner(BaseScanner):
         if self.check_dependencies and target.is_dir():
             results.extend(await self._check_npm_audit(target))
 
+        # 5. 同位置多规则标注（v6.1，非破坏性）：供报告/分组按位置去重
+        if self.merge_same_location:
+            results = self._annotate_same_location(results)
+
         # 覆盖率/免责信息
         self.last_coverage = self._build_coverage(
             all_files, business_files, vendor_infos, results
@@ -177,6 +187,78 @@ class JSScanner(BaseScanner):
         return results
 
     # ── v6.0 库分流辅助 ──
+
+    @staticmethod
+    def _severity_rank(result: ScanResult) -> int:
+        """取结果严重度的排序权重（CRITICAL 最小）。"""
+        value = getattr(result.severity, "value", str(result.severity))
+        return _SEVERITY_RANK.get(str(value).upper(), 9)
+
+    def _annotate_same_location(self, results: List[ScanResult]) -> List[ScanResult]:
+        """标记"同文件同行多规则命中"的组（v6.1，非破坏性）。
+
+        背景（第二轮复测 P1-B「重复计数」）：publicLogin.js:14 被
+        js.crypto.md5 与 js.authfront.md5-password 同点双报；22/34/74/78 四行
+        被 sensitive-endpoint 与 double-login-path 各报一次，42 条去重后
+        实际只有约 34 个独立点。
+
+        设计取舍：**不丢弃任何条目**（丢弃会让只认 rule_id 的下游/自动化
+        丢规则），而是给同一位置的一组条目打上：
+        - ``location_group_id``：稳定的位置分组 ID（file:line 或压缩代码偏移）
+        - ``same_location_rules``：该位置命中的全部规则 ID
+        - ``is_location_primary``：是否该位置的最高等级条目（报告取它做主条目）
+
+        消费方（报告/分组 CLI）按 location_group_id 去重即可得到独立点数。
+        """
+        if not results:
+            return results
+
+        groups: "OrderedDict[str, List[ScanResult]]" = OrderedDict()
+        for r in results:
+            groups.setdefault(self._location_key(r), []).append(r)
+
+        for key, items in groups.items():
+            if len(items) < 2:
+                continue
+            rule_ids = sorted({item.rule_id for item in items})
+            primary = min(items, key=self._severity_rank)
+            for item in items:
+                meta = dict(item.metadata or {})
+                meta["location_group_id"] = key
+                meta["same_location_rules"] = rule_ids
+                meta["is_location_primary"] = item is primary
+                item.metadata = meta
+        return results
+
+    def _location_key(self, result: ScanResult) -> str:
+        """位置分组键：普通代码用 file:line；压缩代码用原始字节偏移。
+
+        与 ScannerManager._result_dedup_key 保持同一语义，避免把压缩包内
+        不同位置的命中错误合并成一条。
+        """
+        metadata = result.metadata or {}
+        preprocess_location = metadata.get("original_offset_hint") or {}
+        original_offset = preprocess_location.get("original_start")
+        beautified_line = metadata.get("beautified_line")
+        if original_offset is not None or beautified_line is not None:
+            return f"{result.file}:offset={original_offset}:formatted={beautified_line}"
+        return f"{result.file}:{result.line}"
+
+    @staticmethod
+    def unique_location_count(results: List[ScanResult]) -> int:
+        """独立位置数（同位置多规则只算一次）。"""
+        keys = set()
+        no_line = 0
+        for r in results:
+            metadata = r.metadata or {}
+            group = metadata.get("location_group_id")
+            if group:
+                keys.add(group)
+            elif r.line and r.line > 0:
+                keys.add(f"{r.file}:{r.line}")
+            else:
+                no_line += 1  # 无行号条目（如库级 SCA 结论）各自独立
+        return len(keys) + no_line
 
     @staticmethod
     def _safe_head(path: Path, max_bytes: int = 65536) -> Optional[str]:
@@ -254,6 +336,8 @@ class JSScanner(BaseScanner):
             ],
             "rules_applied": rule_count,
             "findings": len(results),
+            # v6.1: 独立位置数（同位置多规则只算一次），供报告区分"条数/独立点数"
+            "unique_locations": self.unique_location_count(results),
             "scanned_files": sorted(scanned_names)[:500],
             "vendor_paths": [p for p in vendor_names if p][:500],
         }
@@ -362,8 +446,11 @@ class JSScanner(BaseScanner):
                                     "category": rule.category,
                                     "confidence": rule.confidence,
                                     "scanner": "js_scanner",
+                                    # v6.1: 两个维度分开表达，避免"注释命中却标 scan_comments:false"
+                                    # 的自相矛盾——in_comment 是事实(命中行是注释)，
+                                    # rule_comment_aware 是该规则是否声明了注释感知。
                                     "in_comment": self._is_comment_line(line),
-                                    "scan_comments": bool(getattr(rule, "scan_comments", False)),
+                                    "rule_comment_aware": bool(getattr(rule, "scan_comments", False)),
                                 }
                                 metadata.update(extra_meta)
                                 metadata.update(preprocess.location_metadata(line_num))

@@ -204,11 +204,19 @@ class TestSemgrepJavaSupport:
     """v2.5.1: 验证 Java 扫描支持正确路由"""
 
     def test_java_default_rulesets_included(self):
-        """Java 默认规则集应被包含"""
+        """Java 默认规则集应被包含。
+
+        注：p/owasp-java 在 v3.0 被有意移除（registry 404，见
+        semgrep_scanner.JAVA_SECURITY_RULESETS 注释），断言随之改为实际
+        保留的 OWASP 规则集，避免长期挂着一条与设计意图相悖的失败信号。
+        """
         scanner = SemgrepScanner()
         cmd = scanner._build_command("/tmp/test", "java", None, None)
         assert "p/java" in cmd
-        assert "p/owasp-java" in cmd
+        assert "p/owasp-top-ten" in cmd
+        assert "p/security-audit" in cmd
+        # 确认"移除无效规则集"是有意为之，防止被无意识加回来又触发 404
+        assert "p/owasp-java" not in cmd
 
     def test_java_command_ends_with_target_path(self):
         """命令应以目标路径结尾"""
