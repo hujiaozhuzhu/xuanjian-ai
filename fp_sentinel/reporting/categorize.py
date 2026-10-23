@@ -51,6 +51,8 @@ _HARDCODED_TEXT_TOKENS = ("硬编码", "密钥回传", "明文密钥", "凭据")
 _WEAK_CRYPTO_RULE_TOKENS = (
     "crypto", "md5", "sha1", "sha-1", "ecb", "literal-iv", "iv",
     "rc4", "random", "pbkdf",
+    # v6.2: Base64/编码冒充口令保护属于"弱实现"，归入弱加密节
+    "base64", "btoa",
 )
 _WEAK_CRYPTO_CWES = {
     "CWE-327", "CWE-328", "CWE-326", "CWE-329", "CWE-330",
