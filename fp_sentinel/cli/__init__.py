@@ -24,7 +24,7 @@ from ..config import load_config, expand_db_path
 from ..rules.rule_registry import get_registry
 from ..models import ScanTool, Finding
 from ..scanners import ScannerManager, ResultNormalizer
-from ..scanners.manager import normalize_language
+from ..scanners.manager import normalize_language, normalize_scanner_name
 from ..database import get_database, ProjectRepo, FindingRepo, FPMarkRepo, ScanHistoryRepo
 from ..execution import preflight
 from .terminal import create_console
@@ -451,9 +451,15 @@ def scan(
             for s in scanners.split(","):
                 s = s.strip().lower()
                 try:
-                    scanner_list.append(ScanTool(s))
+                    # v6.2: 支持扫描器别名（--scanner js → js_scanner），
+                    # 把"绕过管线直调 JSScanner"的做法合法化，且保留覆盖率与库分流。
+                    scanner_list.append(ScanTool(normalize_scanner_name(s)))
                 except ValueError:
                     console.print(f"[red]未知扫描器: {s}[/red]")
+                    console.print(
+                        "[dim]可用别名: js / python / go / java / semgrep / bandit"
+                        "（也接受 js_scanner 等全名）[/dim]"
+                    )
                     raise typer.Exit(1)
 
         # 初始化扫描器管理器

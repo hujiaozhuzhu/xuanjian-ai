@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fp-sentinel"
-version = "6.1.0"
+version = "6.2.0"
 description = "玄鉴 XuanJian AI - AI 驱动的代码安全审计与红蓝对抗平台"
 readme = "README.md"
 license = {text = "MIT"}

@@ -52,6 +52,35 @@ LANGUAGE_ALIASES = {
 # 归一化后支持的规范语言集合。
 CANONICAL_LANGUAGES = {"auto", "java", "python", "javascript", "typescript", "go", "php"}
 
+# v6.2: 管理器级看门狗默认值（第三轮复盘 P0-1）
+# 单扫描器总时长上限：超过即 kill 并跳过，继续聚合其余扫描器结果。
+MANAGER_SCANNER_TIMEOUT = 600
+# 扫描前健康探活上限：semgrep 在某些环境「进程启动即挂」，--version 都回不来。
+HEALTH_PROBE_TIMEOUT = 8
+
+# v6.2: 扫描器名别名（`--scanner js` 合法化，避免用户绕管线直调丢覆盖率）
+SCANNER_ALIASES = {
+    "js": "js_scanner",
+    "javascript": "js_scanner",
+    "js_scanner": "js_scanner",
+    "py": "python_scanner",
+    "python": "python_scanner",
+    "python_scanner": "python_scanner",
+    "go": "go_scanner",
+    "golang": "go_scanner",
+    "go_scanner": "go_scanner",
+    "java": "findsecbugs",
+    "findsecbugs": "findsecbugs",
+    "bandit": "bandit",
+    "semgrep": "semgrep",
+}
+
+
+def normalize_scanner_name(name: Optional[str]) -> str:
+    """把用户输入的扫描器别名归一化为 ScanTool 值。"""
+    key = (name or "").strip().lower()
+    return SCANNER_ALIASES.get(key, key)
+
 
 def normalize_language(language: Optional[str]) -> str:
     """把用户输入的语言别名归一化为规范语言名。
@@ -86,6 +115,16 @@ class ScannerManager:
         self.last_execution = self._new_execution_state("idle", None, [], {})
         # v6.1: 本次扫描排除的第三方库文件（传导给全量规则扫描器）
         self._last_vendor_excludes: List[str] = []
+        # v6.2: 管理器级看门狗与探活（第三轮复盘 P0-1/B）
+        #   scanner_timeout     单扫描器总时长上限（秒），超时 kill 后继续聚合其余结果
+        #   health_probe_timeout 扫描前 --version 探活上限（秒）
+        self.scanner_timeout: float = float(
+            self.config.get("scanner_timeout", MANAGER_SCANNER_TIMEOUT) or MANAGER_SCANNER_TIMEOUT
+        )
+        self.health_probe_timeout: float = float(
+            self.config.get("health_probe_timeout", HEALTH_PROBE_TIMEOUT) or HEALTH_PROBE_TIMEOUT
+        )
+        self._unavailable_messages: List[str] = []
         self._init_scanners()
 
     def _init_scanners(self):
@@ -192,6 +231,19 @@ class ScannerManager:
                 failures.append(failure)
                 scanner_states[tool_name] = self._scanner_state("failed", "TOOL_MISSING", [failure])
                 continue
+            # v6.2: 扫描前健康探活（第三轮复盘 P0-1/B）
+            # 根因是 semgrep 在某些环境「进程启动即挂死」，任何扫描级超时都救不了。
+            # 探活失败即 SKIP，并把原因写进覆盖率 sidecar，绝不阻塞主管线。
+            healthy, reason = await self._probe_scanner(tool, scanner)
+            if not healthy:
+                failure = self._failure(tool, "TOOL_UNHEALTHY", reason)
+                failures.append(failure)
+                scanner_states[tool_name] = self._scanner_state(
+                    "skipped", "TOOL_UNHEALTHY", [failure]
+                )
+                self._unavailable_messages.append(f"[SKIP] {tool_name}: {reason}")
+                logger.warning(f"扫描器探活失败，跳过 {tool_name}: {reason}")
+                continue
             available_scanners.append((tool, scanner))
 
         if not available_scanners:
@@ -225,7 +277,10 @@ class ScannerManager:
             dispatch_kwargs["exclude_paths"] = vendor_excludes
             logger.info(f"库分流传导（排除模式）：排除 {len(vendor_excludes)} 个第三方库文件")
 
-        tasks = [scanner.scan(target_path, language=language, **dispatch_kwargs) for _, scanner in available_scanners]
+        tasks = [
+            self._run_scanner_with_timeout(tool, scanner, target_path, language, dispatch_kwargs)
+            for tool, scanner in available_scanners
+        ]
         results_lists = await asyncio.gather(*tasks, return_exceptions=True)
 
         # 聚合结果，去重
@@ -395,6 +450,9 @@ class ScannerManager:
             "unique_locations": 0,
             "business_files": 0,
             "vendor_files": 0,
+            # v6.2: HTML 容器与压缩产物计数（第三轮复盘关注的覆盖面）
+            "html_files": 0,
+            "minified_files": 0,
             "skipped_files": [],
             "vendor_libraries": [],
             "vendor_excluded_files": list(self._last_vendor_excludes),
@@ -411,6 +469,8 @@ class ScannerManager:
             )
             merged["business_files"] += int(cov.get("business_files", 0) or 0)
             merged["vendor_files"] += int(cov.get("vendor_files", 0) or 0)
+            merged["html_files"] += int(cov.get("html_files", 0) or 0)
+            merged["minified_files"] += int(cov.get("minified_files", 0) or 0)
             merged["skipped_files"].extend(cov.get("skipped_files", []) or [])
             merged["vendor_libraries"].extend(cov.get("vendor_libraries", []) or [])
             merged["uncovered"].extend(cov.get("uncovered", []) or [])
@@ -554,6 +614,59 @@ class ScannerManager:
         self._last_vendor_excludes = vendor_paths
         return business_paths, vendor_paths
 
+    async def _probe_scanner(self, tool: ScanTool, scanner: Any) -> Tuple[bool, str]:
+        """扫描前健康探活（v6.2，第三轮复盘 P0-1）。
+
+        约定：扫描器若实现 ``probe()``，返回 ``(ok, reason)``；未实现的视为健康。
+        专门对付"进程启动即挂"类故障——任何扫描级 timeout 都救不了起不来的二进制。
+        """
+        probe = getattr(scanner, "probe", None)
+        if not callable(probe):
+            return True, ""
+        name = getattr(tool, "value", str(tool))
+        try:
+            ok, reason = await asyncio.wait_for(
+                probe(), timeout=self.health_probe_timeout
+            )
+            if ok:
+                return True, ""
+            return False, str(reason or f"{name} 健康探活失败")
+        except asyncio.TimeoutError:
+            return False, (
+                f"健康探活超时（>{self.health_probe_timeout:.0f}s），疑似进程启动层挂死"
+            )
+        except Exception as exc:  # noqa: BLE001 - 探活失败不应影响主流程
+            return False, f"健康探活异常: {exc}"
+
+    async def _run_scanner_with_timeout(
+        self,
+        tool: ScanTool,
+        scanner: Any,
+        target_path: str,
+        language: str,
+        kwargs: Dict[str, Any],
+    ):
+        """带看门狗地运行单个扫描器（v6.2）。
+
+        「扫描器损失 ≠ 扫描失败」：超时只损失该扫描器，其余结果照常返回。
+        """
+        name = getattr(tool, "value", str(tool))
+        try:
+            return await asyncio.wait_for(
+                scanner.scan(target_path, language=language, **kwargs),
+                timeout=self.scanner_timeout,
+            )
+        except asyncio.TimeoutError as exc:
+            message = (
+                f"超过管理器上限 {self.scanner_timeout:.0f}s，已终止该扫描器；"
+                f"其余扫描器结果照常返回"
+            )
+            self._unavailable_messages.append(f"[SKIP] {name}: {message}")
+            logger.error(f"扫描器 {name} {message}")
+            # 返回异常对象而非抛出：交给 gather(return_exceptions=True) 统一处理，
+            # 保证其余扫描器结果照常聚合（"扫描器损失 ≠ 扫描失败"）。
+            return asyncio.TimeoutError(f"{name}: {message}")
+
     def _select_scanners(self, language: str) -> List[ScanTool]:
         """根据语言选择扫描器
 
@@ -590,13 +703,18 @@ class ScannerManager:
         ]
 
     def get_unavailable_scanner_messages(self) -> List[str]:
-        """返回已配置但未启用的扫描器提示，供 CLI 在扫描后集中展示。"""
-        return [
+        """返回已配置但未启用的扫描器提示，供 CLI 在扫描后集中展示。
+
+        v6.2: 追加本次扫描中因探活失败/超时被跳过（[SKIP]）的扫描器说明，
+        让「扫描器损失」对用户可见。
+        """
+        base = [
             scanner.unavailable_reason
             for scanner in self.scanners.values()
             if getattr(scanner, "available", True) is False
             and getattr(scanner, "unavailable_reason", None)
         ]
+        return list(dict.fromkeys(base + list(self._unavailable_messages)))
 
     def get_runtime_warnings(self) -> List[str]:
         """返回扫描过程中产生的可操作提示，例如压缩代码预处理状态。"""

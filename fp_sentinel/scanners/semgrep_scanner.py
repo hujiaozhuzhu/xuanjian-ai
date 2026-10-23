@@ -9,14 +9,19 @@ import json
 import logging
 import os
 import shutil
+import time
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from . import BaseScanner
 from .base import ScannerParseError
 from ..models import ScanResult, ScanTool, Severity
 
 
 logger = logging.getLogger(__name__)
+
+# v6.2: 健康探活上限（秒）。对付"semgrep 进程启动即挂死"，
+# 超时即判定不健康，由管理器 SKIP，不阻塞主管线。
+HEALTH_PROBE_TIMEOUT_S = 8
 
 # Severity 映射
 SEMGREP_SEVERITY_MAP = {
@@ -146,6 +151,8 @@ class SemgrepScanner(BaseScanner):
             target_path, language, rulesets, config_files, exclude_paths, target_files
         )
 
+        proc = None
+        self._proc_started = time.monotonic()
         try:
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
@@ -170,6 +177,11 @@ class SemgrepScanner(BaseScanner):
             self._execution_completed(len(results))
             return results
 
+        except asyncio.CancelledError:
+            # v6.2: 管理器看门狗取消任务时，必须回收子进程，否则留下僵死 semgrep
+            await self._terminate(proc)
+            self._execution_failed("CANCELLED", "被管理器看门狗取消")
+            raise
         except FileNotFoundError:
             self.available = False
             self.unavailable_reason = "Semgrep 未安装；高级规则未启用。安装命令: pip install fp-sentinel[scanners]"
@@ -177,24 +189,83 @@ class SemgrepScanner(BaseScanner):
             logger.warning(self.unavailable_reason)
             return []
         except asyncio.TimeoutError:
-            # v6.1: 超时必须回收子进程，避免留下僵死 semgrep 持续占用 CPU
-            try:
-                proc.kill()
-                await proc.wait()
-            except Exception:  # pragma: no cover - 防御性
-                pass
+            await self._terminate(proc)
             message = (
                 f"Semgrep scan timed out after {self.timeout}s"
-                f"（已排除 {len(exclude_paths or [])} 个第三方库文件；"
+                f"（已排除 {len(exclude_paths or [])} 个第三方库文件、"
+                f"目标 {len(target_files or [])} 个业务文件；"
                 f"如仍超时请调低 --timeout/--max-target-bytes 或只扫业务子目录）"
             )
             self._execution_failed("TIMEOUT", message)
             logger.error(message)
             return []
         except Exception as e:
+            await self._terminate(proc)
             self._execution_failed("SCANNER_EXCEPTION", str(e))
             logger.error(f"Semgrep scan failed: {e}")
             return []
+        finally:
+            self._record_process(proc)
+
+    async def probe(self) -> Tuple[bool, str]:
+        """扫描前健康探活：``semgrep --version`` 必须能返回（v6.2）。
+
+        第三轮复测根因：某些环境下 semgrep 进程启动即挂死（--version 60s 不返回），
+        扫描级 --timeout、target_files 优化都救不了一个起不来的二进制。
+        探活失败由管理器 SKIP 该扫描器，不阻塞主管线。
+        """
+        if shutil.which("semgrep") is None:
+            return False, "semgrep 未安装"
+        proc = None
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "semgrep", "--version",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, _stderr = await asyncio.wait_for(
+                proc.communicate(), timeout=HEALTH_PROBE_TIMEOUT_S
+            )
+            if proc.returncode == 0:
+                version = stdout.decode(errors="replace").strip().splitlines()
+                return True, (version[0] if version else "")
+            return False, f"semgrep --version 退出码 {proc.returncode}"
+        except asyncio.TimeoutError:
+            await self._terminate(proc)
+            return False, (
+                f"semgrep --version 超过 {HEALTH_PROBE_TIMEOUT_S}s 未返回（疑似进程启动层挂死）"
+            )
+        except Exception as exc:  # noqa: BLE001 - 探活失败不抛给上层
+            await self._terminate(proc)
+            return False, f"semgrep 探活异常: {exc}"
+
+    @staticmethod
+    async def _terminate(proc) -> None:
+        """尽力回收子进程（v6.2）。忽略一切回收异常，避免拖垮调用方。"""
+        if proc is None:
+            return
+        try:
+            if proc.returncode is None:
+                proc.kill()
+            await asyncio.wait_for(proc.wait(), timeout=5)
+        except Exception:  # pragma: no cover - 防御性
+            pass
+
+    def _record_process(self, proc) -> None:
+        """把子进程 PID/退出码/耗时写进 last_execution（v6.2，供 sidecar 留痕）。"""
+        try:
+            if not isinstance(self.last_execution, dict):
+                return
+            info = dict(self.last_execution.get("process") or {})
+            if proc is not None:
+                info["pid"] = getattr(proc, "pid", None)
+                info["returncode"] = getattr(proc, "returncode", None)
+            info["wall_ms"] = round(
+                (time.monotonic() - getattr(self, "_proc_started", time.monotonic())) * 1000, 1
+            )
+            self.last_execution["process"] = info
+        except Exception:  # pragma: no cover - 防御性
+            pass
 
     def _validate_rulesets(self, rulesets: List[str]) -> List[str]:
         """v3.0: 过滤无效的 Semgrep registry 规则集，避免因单个规则集 404 导致整个扫描失败"""

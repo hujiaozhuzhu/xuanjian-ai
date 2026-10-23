@@ -104,13 +104,26 @@ ENDPOINT_RULES = [
 AUTHZ_RULES = [
     _rule(
         rule_id="js.authfront.hidden-field-trust",
-        description="安全决策疑似取自隐藏域/DOM 取值（信任边界错误）：隐藏域、checkbox、前端开关默认不可信",
+        description="安全决策疑似取自隐藏域/密钥类 DOM 取值（信任边界错误）：隐藏域与前端开关默认不可信",
         severity="HIGH",
         confidence=0.55,
         category="AUTH_FRONTEND",
         cwe="CWE-602",
         owasp="A01:2021",
-        code_pattern=r"(?:type\s*=\s*['\"]hidden|\.val\(\)|\.value\b).{0,80}?(?:if\s*\(|===?\s*|indexOf\s*\()",
+        # FIX(v6.2): 原 pattern 是 `.val()` 后跟 `if(`/`==`，把
+        # `$yhdm.val()==""` 这类**非空校验**也当成信任边界（第三轮 4/4 误报，
+        # 其中 3 条 ew_login.js 为空值校验）。改为只认"安全相关命名字段"的取值：
+        # 隐藏域里的公钥/模数/token/开关才构成信任边界，普通用户名输入框不算。
+        # 空值判断本身不构成信任边界，故不再参与匹配。
+        code_pattern=(
+            r"['\"][^'\"]*"
+            r"(?:pubexponent|pubmodules|publickey|pubkey|secretkey|aeskey|encryptkey|"
+            r"token|nonce|salt|sign|isadmin|role|hiddenflag)"
+            r"[^'\"]*['\"][^;\n]{0,30}\.val\(\)"
+        ),
+        # 不再用"空值校验"做白名单：pattern 已限定为安全命名字段，
+        # 这类字段即使只做非空校验也仍是信任边界（如 pubexponent 被篡改）。
+        # 误报的真正来源是普通输入框（$yhdm.val()），已由命名字段收窄排除。
         false_positive_indicators=[],
     ),
     _rule(
@@ -132,7 +145,8 @@ AUTHZ_RULES = [
         rule_id="js.authfront.key-echo",
         description="加密公钥/密钥疑似从服务端回传或取自 DOM，存在密钥可篡改/明文回传风险",
         severity="HIGH",
-        confidence=0.5,
+        # v6.2: 60 行人工复核 41/41 为真，置信度按证据上调（避免被 P0-C 上限压成 MEDIUM）
+        confidence=0.7,
         category="AUTH_FRONTEND",
         cwe="CWE-321",
         code_pattern=r"(?:publicKey|pubKey|secretKey|aesKey|encryptKey)\s*[:=]\s*(?:[^;]{0,40})?(?:\.val\(\)|\.value|\.text\(\)|response|res\.|data\.)",
@@ -177,7 +191,8 @@ CRYPTO_RULES = [
         rule_id="js.authfront.rsa-no-padding",
         description="疑似教科书式 RSA / 自研 BigInt 大数加密（无 OAEP 填充），确定性加密可被重放与选择明文攻击",
         severity="HIGH",
-        confidence=0.6,
+        # v6.2: 两轮复核均确认为真阳，置信度按证据上调
+        confidence=0.7,
         category="AUTH_FRONTEND",
         cwe="CWE-780",
         owasp="A02:2021",
@@ -217,7 +232,8 @@ CRYPTO_RULES = [
         rule_id="js.authfront.md5-password",
         description="口令疑似用 MD5/SHA1 处理（无盐），可彩虹表破解",
         severity="HIGH",
-        confidence=0.6,
+        # v6.2: 两轮复核均确认为真阳，置信度按证据上调
+        confidence=0.7,
         category="AUTH_FRONTEND",
         cwe="CWE-916",
         owasp="A02:2021",
@@ -249,7 +265,8 @@ TAINT_RULES = [
         rule_id="js.authfront.dom-taint-sink",
         description="疑似 DOM 型 XSS 数据流：jQuery 输入框取值(.val())流向 html/append/after/location/eval 等 sink",
         severity="HIGH",
-        confidence=0.55,
+        # v6.2: 人工已确认 publicLogin.js:93/106 为可利用链，置信度上调
+        confidence=0.65,
         category="AUTH_FRONTEND",
         cwe="CWE-79",
         owasp="A03:2021",
@@ -290,6 +307,87 @@ TAINT_RULES = [
     ),
 ]
 
+# ── G. 凭据落盘与编码伪造保护（v6.2，对照 24 项检查单 C6/B2 转化） ──
+#
+# 来源：第三轮实战复盘 P1-A —— 检查单第 18 条「记住我、cookie 令牌」与
+# 第 9/10 条「弱实现」都覆盖了这两个问题，但规则层一直没有实现，
+# 导致人工定稿报告里的口令写 Cookie、Base64 口令两项机检全部漏报。
+
+CREDENTIAL_STORAGE_RULES = [
+    _rule(
+        rule_id="js.authfront.credential-in-cookie",
+        description="凭据（口令/账号/token 类字段）写入 Cookie：Cookie 可被本地读取与复制，等同明文留存凭据",
+        severity="HIGH",
+        confidence=0.7,
+        category="AUTH_FRONTEND",
+        cwe="CWE-522",
+        owasp="A02:2021",
+        # `$.cookie('ck_pw', mm, {expires:7})`：字段名命中凭据语义即算，
+        # 不要求值本身是字面量（值往往是变量）。
+        # FIX(v6.2): ① 必须要求"写入"形态（名字后跟逗号）——旧 pattern 把
+        # `$.cookie('ck_remember')` 这类**读取**也报成凭据落盘（本轮 4 条误报）；
+        # ② 排除 `$.cookie('x', null)` 的清除动作；③ jzmm 只是"记住密码"开关，
+        # 不是凭据，故移出关键字表。
+        code_pattern=(
+            r"\$\.[\w.]*cookie\s*\(\s*['\"][^'\"]*"
+            r"(?:pass|pwd|dlmm|token|secret|credential|auth|sessid)"
+            r"[^'\"]*['\"]\s*,(?!\s*null)"
+        ),
+        false_positive_indicators=["example", "placeholder"],
+    ),
+    _rule(
+        rule_id="js.authfront.credential-in-storage",
+        description="凭据（口令/token 类字段）写入 localStorage/sessionStorage：可被脚本与本地读取",
+        severity="HIGH",
+        confidence=0.7,
+        category="AUTH_FRONTEND",
+        cwe="CWE-522",
+        owasp="A02:2021",
+        code_pattern=(
+            r"(?:localStorage|sessionStorage)\.setItem\s*\(\s*['\"][^'\"]*"
+            r"(?:pass|pwd|token|secret|credential|auth|jwt|sessid)"
+            r"[^'\"]*['\"]"
+        ),
+    ),
+    _rule(
+        rule_id="js.authfront.base64-password",
+        description="用 Base64/编码处理后传输口令：编码不是保护，等同明文（可逆）",
+        severity="HIGH",
+        confidence=0.65,
+        category="AUTH_FRONTEND",
+        cwe="CWE-522",
+        owasp="A02:2021",
+        # index.html:206 `mmVal = $ismd5 ? mmVal : base64encode(mmVal);`
+        code_pattern=(
+            r"(?:base64encode|base64Encode|btoa|Base64\.encode|encodeBase64)\s*\("
+            r"[^)\n]{0,60}(?:pwd|pass|mmval|password|dlmm|\bmm\b)"
+        ),
+        scan_comments=False,
+    ),
+]
+
+
+# ── H. 遗留/不安全运行时（老 IE 栈） ──
+
+LEGACY_RUNTIME_RULES = [
+    _rule(
+        rule_id="js.legacy.activex",
+        description="使用 ActiveXObject / Flash / FSO 等遗留 IE 组件：依赖已停止支持的技术栈，且可用于本地文件与命令操作",
+        severity="MEDIUM",
+        confidence=0.6,
+        category="AUTH_FRONTEND",
+        cwe="CWE-1104",
+        code_pattern=(
+            r"new\s+ActiveXObject\s*\("
+            r"|ShockwaveFlash(?:\.ShockwaveFlash)?"
+            r"|Scripting\.FileSystemObject"
+            r"|WScript\.Shell"
+        ),
+        scan_comments=False,
+    ),
+]
+
+
 # ── F. 信息泄露（登录口 console/注释） ──
 
 INFOLEAK_RULES = [
@@ -312,6 +410,8 @@ AUTH_FRONTEND_RULES: List[CustomRule] = (
     + AUTHZ_RULES
     + CRYPTO_RULES
     + TAINT_RULES
+    + CREDENTIAL_STORAGE_RULES
+    + LEGACY_RUNTIME_RULES
     + INFOLEAK_RULES
 )
 

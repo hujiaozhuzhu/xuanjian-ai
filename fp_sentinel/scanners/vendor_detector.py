@@ -77,10 +77,27 @@ KNOWN_LIBRARIES: Dict[str, Dict[str, str]] = {
         "signature": r"implementation of the RSA Data Security, Inc\.?\s*MD5",
         "symbol": "hex_md5",
     },
+    # v6.2（第三轮实战复盘 P0-A）：登录口项目高频的 RSA 前端加密库。
+    # 文件头就是 `/*! JSEncrypt v2.3.1 | ... */`，此前完全没被识别，
+    # 导致压缩文件被当业务代码逐规则匹配（单行炸出 13 条命中）。
+    "jsencrypt": {
+        "signature": r"JSEncrypt\s+v?(\d+\.\d+\.\d+)",
+        "symbol": "JSEncrypt",
+    },
+    # v6.2：jQuery Cookie 插件常与 jquery 同时出现，旧实现被错归为 jquery
+    # （半误报）。独立成项并排在 jquery 之前，保证先命中更具体的组件。
+    "jquery-cookie": {
+        "signature": r"jQuery\.cookie\s*=\s*function",
+        "symbol": "$.cookie",
+    },
 }
 
 # 文件名 → 组件名（无版本签名时的兜底识别）
+# 顺序敏感：更具体的键必须排在更宽泛的键之前（jquery.cookie 先于 jquery）。
 FILENAME_LIB_HINTS: Dict[str, str] = {
+    "jquery.cookie": "jquery-cookie",
+    "jquery-cookie": "jquery-cookie",
+    "jsencrypt": "jsencrypt",
     "bootstrap": "bootstrap",
     "crypto-js": "crypto-js",
     "cryptojs": "crypto-js",
@@ -123,9 +140,64 @@ KNOWN_LIB_VULNS: Dict[str, List[Tuple[str, str, str, str]]] = {
     "js-md5": [
         ("<99.0.0", "CWE-327", "组件为 MD5 弱散列实现；用于口令或完整性校验时不可接受", "MEDIUM"),
     ],
+    # v6.2：JSEncrypt 2.x 的 RSA 实现使用 PKCS#1 v1.5 填充，且库内自带
+    # BigInt 大数运算；历史版本存在侧信道/填充相关讨论。此处只作"版本待复核"线索，
+    # 具体 CVE 号须以官方公告为准，避免内置快照给出未经核实的编号。
+    "jsencrypt": [],
+    "jquery-cookie": [],
 }
 
 _VERSION_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?")
+
+# v6.2：通用版权横幅提取 `/*! Name v1.2.3 ... */`。
+# 第三轮复盘的最大遗憾是"jsencrypt 的版本注释就躺在文件头，没有通用的头注释提取逻辑"。
+_BANNER_RE = re.compile(
+    r"/\*!\s*\*?\s*([A-Za-z0-9][A-Za-z0-9 ._\-]{0,40}?)\s+v?(\d+\.\d+(?:\.\d+)?)",
+)
+
+# 横幅名称归一化：把常见写法映射到已知组件名，便于 SCA 复用 CVE 映射
+_BANNER_NAME_ALIASES = {
+    "jsencrypt": "jsencrypt",
+    "jquery": "jquery",
+    "jquery cookie": "jquery-cookie",
+    "bootstrap": "bootstrap",
+    "lodash": "lodash",
+    "moment": "moment",
+    "axios": "axios",
+    "vue": "vue",
+    "react": "react",
+    "es6-promise": "es6-promise",
+    "crypto-js": "crypto-js",
+    "cryptojs": "crypto-js",
+}
+
+
+def extract_header_banner(content: str) -> Tuple[Optional[str], Optional[str]]:
+    """从 `/*! Name vX.Y.Z ... */` 横幅中提取 (组件名, 版本)。
+
+    这是"通用兜底"：即使组件不在 KNOWN_LIBRARIES 里，也能拿到名字与版本，
+    避免把带横幅的压缩库当业务代码处理。
+    """
+    m = _BANNER_RE.search(content[:HEADER_SCAN_CHARS])
+    if not m:
+        return None, None
+    raw_name = " ".join(m.group(1).split()).strip()
+    version = m.group(2)
+    key = raw_name.lower()
+    lib = _BANNER_NAME_ALIASES.get(key)
+    if lib is None:
+        # 去掉常见后缀噪声后作为未知组件名保留（如 "bootstrap.min" -> "bootstrap"）
+        key = re.sub(r"(\.min|\.bundle|\.all|\.js|\.css)$", "", key).strip()
+        lib = _BANNER_NAME_ALIASES.get(key)
+    if lib is None:
+        # 前缀归一：`jQuery JavaScript Library` -> jquery，`Bootstrap bundle` -> bootstrap
+        for alias in sorted(_BANNER_NAME_ALIASES, key=len, reverse=True):
+            if key.startswith(alias):
+                lib = _BANNER_NAME_ALIASES[alias]
+                break
+    if lib is None:
+        lib = key or None
+    return lib, version
 
 
 def parse_version(version: Optional[str]) -> Optional[Tuple[int, int, int]]:
@@ -223,6 +295,11 @@ def _content_vendor_reasons(content: str) -> List[str]:
         if re.search(meta["signature"], header):
             reasons.append(f"signature:{lib}")
             break
+    # v6.2：通用横幅（/*! Name vX.Y.Z */）。作为 support 而非 strong——
+    # 业务文件也可能带自家横幅，需与压缩特征等叠加才判定为库。
+    banner_name, _banner_version = extract_header_banner(content)
+    if banner_name:
+        reasons.append(f"header:banner:{banner_name}")
     longest = max((len(line) for line in head_lines), default=0)
     if longest >= VENDOR_MINIFIED_LINE_LEN:
         reasons.append("minified:long-line")
@@ -248,7 +325,14 @@ def extract_library_version(content: str, path: Optional[Path] = None) -> Tuple[
         if m:
             version = m.group(1) if m.groups() else general_version
             return lib, version
-    # 头部 general 版本声明兜底
+
+    # v6.2：通用横幅兜底（`/*! JSEncrypt v2.3.1 */`）。放在签名之后、
+    # 文件名之前，保证"文件头写了版本就一定能提到"，不依赖指纹库是否收录。
+    banner_name, banner_version = extract_header_banner(content)
+    if banner_name:
+        return banner_name, (banner_version or general_version)
+
+    # 文件名兜底
     if path is not None:
         name = path.name.lower()
         for hint, lib in FILENAME_LIB_HINTS.items():
@@ -261,6 +345,15 @@ def extract_library_version(content: str, path: Optional[Path] = None) -> Tuple[
 def detect_vendor_file(path: Path, content: Optional[str] = None) -> VendorInfo:
     """判定文件是否为第三方库，并尽力提取组件名/版本。"""
     info = VendorInfo(path=str(path))
+
+    # v6.2: HTML 页面是"业务容器"，永远不做库判定。
+    # 否则长行 + 页头横幅注释可能凑够两条 support，把登录页整页误判为库文件，
+    # 进而跳过其中内联脚本的扫描。
+    if path.suffix.lower() in {".html", ".htm"}:
+        info.reasons = ["skip:html-container"]
+        info.is_vendor = False
+        return info
+
     reasons = _path_vendor_reasons(path)
 
     if content is not None:
@@ -277,8 +370,16 @@ def detect_vendor_file(path: Path, content: Optional[str] = None) -> VendorInfo:
 
     # 判定：签名/路径库特征优先；仅「体积大」或「仅版权头」不足以单独定罪，
     # 需与压缩特征或库路径叠加，避免把大型业务文件误判为库。
+    #
+    # FIX(v6.2): 旧实现的 support 只认 minified:/size:/header:，
+    # 漏掉了 filename:（.min.js / -min.js 压缩文件名标记）。结果
+    # jsencrypt.min.js 明明有「压缩文件名 + 超长行」两项特征却仍被判为业务代码，
+    # 单文件炸出 13 条误报（含 3 条 CRITICAL）——这是第三轮 73% 误报的主根因。
     strong = [r for r in info.reasons if r.startswith(("signature:", "filename-lib:", "path-dir:"))]
-    support = [r for r in info.reasons if r.startswith(("minified:", "size:", "header:"))]
+    support = [
+        r for r in info.reasons
+        if r.startswith(("minified:", "size:", "header:", "filename:"))
+    ]
     info.is_vendor = bool(strong) or (len(support) >= 2)
 
     if content is not None:

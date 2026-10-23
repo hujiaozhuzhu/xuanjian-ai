@@ -61,6 +61,42 @@ CATEGORY_GUARD_GROUPS = {
 # JS/TS 文件扩展名
 JS_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
 TS_EXTENSIONS = {".ts", ".tsx"}
+# v6.2: 含内联脚本的 HTML 页面（登录口业务逻辑常写在这里）
+HTML_EXTENSIONS = {".html", ".htm"}
+
+
+def mask_html_inline_scripts(text: str) -> str:
+    """保留 HTML 内联 <script> 块，其余行置空（v6.2）。
+
+    行号保持不变，因此规则命中可以直接定位回原始 HTML 文件的行。
+    带 src= 的外链脚本标签整行跳过（其内容不在此文件中）。
+    """
+    lines = text.split("\n")
+    out = [""] * len(lines)
+    in_script = False
+    for idx, line in enumerate(lines):
+        low = line.lower()
+        if not in_script:
+            pos = low.find("<script")
+            if pos < 0:
+                continue
+            tag_end = low.find(">", pos)
+            tag = low[pos: tag_end + 1] if tag_end >= 0 else low[pos:]
+            if "src=" in tag:
+                # 外链脚本：跳过整段（含同行的 </script>）
+                if tag_end < 0 or "</script>" not in low[tag_end:]:
+                    # 多行外链标签极少见；保守起见不置 in_script
+                    pass
+                continue
+            in_script = True
+            out[idx] = line
+            if "</script>" in low[pos:]:
+                in_script = False
+            continue
+        out[idx] = line
+        if "</script>" in low:
+            in_script = False
+    return "\n".join(out)
 
 # Severity 映射
 SEVERITY_MAP = {
@@ -73,6 +109,13 @@ SEVERITY_MAP = {
 
 # 严重度排序权重（同位置合并时用于保留最高等级）
 _SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "INFO": 4}
+
+# v6.2: 压缩/打包产物判定阈值（单行字符数）
+MINIFIED_BLOB_LINE_LEN = 500
+
+# v6.2: 置信度 → 严重度上限（第三轮实战复盘 P0-C）
+# confidence <= 0.6 禁止映射 CRITICAL/HIGH；< 0.4 上限 LOW。
+_CONFIDENCE_CEILING = ((0.4, Severity.LOW), (0.6, Severity.MEDIUM))
 
 # 敏感信息正则模式
 SENSITIVE_PATTERNS = {
@@ -104,6 +147,10 @@ class JSScanner(BaseScanner):
         self.last_coverage: Dict[str, Any] = {}
         # v6.1: 同文件同行多规则合并（消除重复计数）
         self.merge_same_location: bool = self.config.get("merge_same_location", True)
+        # v6.2: 压缩产物降噪开关（第三轮复盘 P0-A）
+        self.denoise_minified: bool = self.config.get("denoise_minified", True)
+        # v6.2: 最近一次扫描识别出的压缩产物清单（供覆盖率/副作用追溯）
+        self._last_minified_files: List[str] = []
 
     def get_tool_type(self) -> ScanTool:
         return ScanTool.JS_SCANNER
@@ -168,6 +215,18 @@ class JSScanner(BaseScanner):
         if self.check_dependencies and target.is_dir():
             results.extend(await self._check_npm_audit(target))
 
+        # 4.5 压缩产物降噪（v6.2）：未命中指纹库的压缩 bundle 命中降级到 MEDIUM
+        # 以内 + 追加 1 条 INFO 汇总，避免单行炸出多条 CRITICAL/HIGH
+        # （第三轮 73% 误报 + severity 失真的主根因）。
+        minified_files = self._minified_business_files(business_files)
+        self._last_minified_files = list(minified_files)
+        if minified_files and self.denoise_minified:
+            before = len(results)
+            results = self._demote_minified_artifacts(results, minified_files)
+            logger.info(
+                f"压缩产物降噪：{len(minified_files)} 个文件，{before} → {len(results)} 条"
+            )
+
         # 5. 同位置多规则标注（v6.1，非破坏性）：供报告/分组按位置去重
         if self.merge_same_location:
             results = self._annotate_same_location(results)
@@ -193,6 +252,180 @@ class JSScanner(BaseScanner):
         """取结果严重度的排序权重（CRITICAL 最小）。"""
         value = getattr(result.severity, "value", str(result.severity))
         return _SEVERITY_RANK.get(str(value).upper(), 9)
+
+    @staticmethod
+    def cap_severity_by_confidence(severity: Severity, confidence: Optional[float]) -> Severity:
+        """按置信度给严重度设上限（v6.2，第三轮复盘 P0-C）。
+
+        原则：低置信度不得声称 CRITICAL/HIGH。否则人工复核被"假高优先级"牵着走，
+        「按 severity 分级处置」的效率优势直接归零。
+        """
+        try:
+            conf = float(confidence if confidence is not None else 0.0)
+        except (TypeError, ValueError):
+            conf = 0.0
+        ceiling = None
+        for threshold, cap in _CONFIDENCE_CEILING:
+            if conf <= threshold:
+                ceiling = cap
+                break
+        if ceiling is None:
+            return severity
+        value = getattr(severity, "value", str(severity)).upper()
+        if _SEVERITY_RANK.get(value, 9) >= _SEVERITY_RANK[getattr(ceiling, "value", "MEDIUM")]:
+            return severity
+        return ceiling
+
+    # 密钥类型识别标记（v6.2，第三轮复盘 P1-B：文案按密钥类型分流）
+    RSA_PUBLIC_KEY_MARKERS = (
+        "miibijanbgkqhkig9w0baqefaaocaq8a", "begin public key", "publickey", "pubkey",
+    )
+    RSA_PRIVATE_KEY_MARKERS = (
+        "begin rsa private key", "begin private key", "privatekey", "private_key",
+    )
+
+    def _refine_message(self, rule: Any, line: str) -> str:
+        """按命中内容细化文案（v6.2）。
+
+        第三轮复盘指出：hardcoded-crypto-key 命中的是 RSA **公钥**，文案却写
+        "固定对称密钥可被离线破解"——审计者直接引用会产出技术性错误。
+        规则命中的是代码模式，描述必须按密钥类型分流。
+        """
+        rule_id = getattr(rule, "rule_id", "")
+        base = getattr(rule, "description", "")
+        lowered = (line or "").lower()
+
+        if rule_id == "js.authfront.hardcoded-crypto-key":
+            if any(marker in lowered for marker in self.RSA_PRIVATE_KEY_MARKERS):
+                return (
+                    "硬编码私钥：私钥随前端分发即等于身份可被完全冒用，"
+                    "须立即轮换并改为服务端保管"
+                )
+            if any(marker in lowered for marker in self.RSA_PUBLIC_KEY_MARKERS):
+                return (
+                    "硬编码 RSA 公钥：公钥本身可公开，真实风险是密钥对来源与轮换机制"
+                    "（是否全站固定同一密钥对、配套私钥是否随源码泄露），需人工确认"
+                )
+            return base
+
+        if rule_id == "js.authfront.credential-in-cookie":
+            m = re.search(r"expires\s*[:=]\s*(\d+)", lowered)
+            if m:
+                return (
+                    f"凭据（口令/账号/token 类字段）写入 Cookie 且有效期 {m.group(1)} 天："
+                    "Cookie 可被本地读取与复制，等同明文留存凭据，须改为不可逆派生或服务端会话"
+                )
+            return base
+
+        return base
+
+    # 可控来源标记：用于判断 XSS sink 是否真有外部输入（v6.2）
+    TAINT_SOURCE_MARKERS = (
+        ".val()", "location.", "document.url", "document.referrer", "window.name",
+        ".hash", ".search", "params.", "req.", "query.", ".innertext", "$(this).text()",
+    )
+    # 仅凭 sink 存在就判 HIGH 的通用规则（需按是否见到可控来源调整等级）
+    SINK_ONLY_XSS_RULES = ("js.xss.innerhtml", "js.xss.outerhtml", "js.xss.document-write")
+
+    def _refine_severity(self, rule_id: str, line: str, severity: Severity) -> Severity:
+        """按是否见到可控来源细化通用 XSS sink 规则的等级（v6.2）。
+
+        第三轮复盘的核心抱怨是「severity 失真比误报数量更伤」：
+        `innerHTML = s1[i] + "已安装！"` 这类纯本地拼接被报 HIGH，会让
+        「按 severity 分级处置」失效。见到 `.val()`/location/params 等可控来源
+        才维持 HIGH，否则降为 MEDIUM 线索。
+        """
+        if rule_id not in self.SINK_ONLY_XSS_RULES:
+            return severity
+        lowered = (line or "").lower()
+        if any(marker in lowered for marker in self.TAINT_SOURCE_MARKERS):
+            return severity
+        return Severity.MEDIUM
+
+    def _minified_business_files(self, files: List[Path]) -> List[str]:
+        """识别"压缩/打包产物"文件（v6.2）。
+
+        库文件已在库分流阶段排除；这里覆盖"没被指纹库认出、但明显是压缩产物"
+        的文件（例如业务侧自打包的 app.min.js），避免它们直出 CRITICAL/HIGH。
+        """
+        out: List[str] = []
+        for f in files:
+            head = self._safe_head(f, max_bytes=131072)
+            if not head:
+                continue
+            longest = max((len(line) for line in head.split("\n")), default=0)
+            if longest >= MINIFIED_BLOB_LINE_LEN:
+                out.append(str(f))
+        return out
+
+    def _demote_minified_artifacts(
+        self, results: List[ScanResult], minified: List[str]
+    ) -> List[ScanResult]:
+        """压缩/打包产物的命中降级并加汇总条目（v6.2，第三轮复盘 P0-A）。
+
+        第三轮实测：jsencrypt.min.js 单行炸出 10 条规则命中（2 条 CRITICAL、
+        3 条 HIGH），13/22 条结果来自这一个文件。诉求是「禁止业务级
+        CRITICAL/HIGH 直出」。
+
+        但**不能直接丢弃或全部折叠**：一个业务侧自打包的 bundle 里可能真有
+        `eval(userInput)`，折叠成 1 条 INFO 等于把真信号埋了（v6.1 的
+        2048 条压缩包多位置用例正是这个契约）。
+
+        折中：
+        1. 保留每条命中的位置信息（不变），但把 CRITICAL/HIGH 降到 MEDIUM，
+           并在 metadata 记录 ``severity_was`` / ``minified=True``；
+        2. 每个压缩文件追加 1 条 INFO 汇总，说明"已降级 N 条、需人工确认版本与可达性"。
+        这样 severity 不再失真，报告层可按 location_group_id / 汇总条目聚合。
+        """
+        if not minified:
+            return results
+        minified_set = set(minified)
+        counts: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
+
+        for r in results:
+            if str(r.file) not in minified_set or not (r.line and r.line > 0):
+                continue
+            meta = dict(r.metadata or {})
+            meta["minified"] = True
+            value = getattr(r.severity, "value", str(r.severity))
+            if value in ("CRITICAL", "HIGH"):
+                meta["severity_was"] = value
+                r.severity = Severity.MEDIUM
+                r.message = f"{r.message}（压缩产物内命中，等级已由 {value} 降为 MEDIUM）"
+            r.metadata = meta
+
+            bucket = counts.setdefault(
+                str(r.file), {"count": 0, "rules": set(), "worst": "INFO"}
+            )
+            bucket["count"] += 1
+            bucket["rules"].add(r.rule_id)
+            if _SEVERITY_RANK.get(value, 9) < _SEVERITY_RANK.get(bucket["worst"], 9):
+                bucket["worst"] = value
+
+        for file, info in counts.items():
+            rule_ids = sorted(info["rules"])
+            results.append(ScanResult(
+                tool=ScanTool.JS_SCANNER,
+                rule_id="js.minified.aggregated",
+                file=file,
+                line=1,
+                severity=Severity.INFO,
+                message=(
+                    f"该文件为压缩/打包产物，命中 {info['count']} 条（原始最高等级 "
+                    f"{info['worst']}）：等级已统一降至 MEDIUM 以内，"
+                    f"需人工确认组件版本与业务调用面可达性"
+                    f"（{', '.join(rule_ids[:6])}{'…' if len(rule_ids) > 6 else ''}）"
+                ),
+                metadata={
+                    "category": "MINIFIED",
+                    "scanner": "js_scanner",
+                    "minified": True,
+                    "aggregated_rule_ids": rule_ids,
+                    "original_count": info["count"],
+                    "max_original_severity": info["worst"],
+                },
+            ))
+        return results
 
     def _annotate_same_location(self, results: List[ScanResult]) -> List[ScanResult]:
         """标记"同文件同行多规则命中"的组（v6.1，非破坏性）。
@@ -328,6 +561,11 @@ class JSScanner(BaseScanner):
             "total_files": len(all_files),
             "business_files": len(business_files),
             "vendor_files": len(vendor_infos),
+            # v6.2: 含内联脚本的 HTML 容器数量（这些页面只扫内联 <script>）
+            "html_files": sum(
+                1 for f in business_files if f.suffix.lower() in HTML_EXTENSIONS
+            ),
+            "minified_files": len(self._last_minified_files),
             "skipped_files": skipped,
             "vendor_libraries": [
                 {"library": i.library, "version": i.version,
@@ -371,7 +609,7 @@ class JSScanner(BaseScanner):
             # 跳过特殊目录
             if any(skip in path.parts for skip in skip_dirs):
                 continue
-            if path.suffix.lower() in JS_EXTENSIONS and path.is_file():
+            if path.suffix.lower() in (JS_EXTENSIONS | HTML_EXTENSIONS) and path.is_file():
                 # v2.5.1: 跳过超大文件
                 try:
                     if path.stat().st_size > MAX_FILE_SIZE_BYTES:
@@ -454,14 +692,37 @@ class JSScanner(BaseScanner):
                                 }
                                 metadata.update(extra_meta)
                                 metadata.update(preprocess.location_metadata(line_num))
+
+                                # v6.2: 置信度 → 严重度上限（第三轮复盘 P0-C）
+                                raw_severity = SEVERITY_MAP.get(rule.severity, Severity.MEDIUM)
+                                severity = self.cap_severity_by_confidence(
+                                    raw_severity, rule.confidence
+                                )
+                                # v6.2: 通用 XSS sink 按是否见到可控来源调级
+                                refined = self._refine_severity(rule.rule_id, line, severity)
+                                if refined is not severity:
+                                    metadata["severity_refined"] = "sink-only-no-taint-source"
+                                    metadata["raw_severity"] = getattr(
+                                        severity, "value", str(severity)
+                                    )
+                                    severity = refined
+                                if severity is not raw_severity:
+                                    metadata["severity_capped_by_confidence"] = True
+                                    metadata.setdefault(
+                                        "raw_severity",
+                                        getattr(raw_severity, "value", str(raw_severity)),
+                                    )
+
+                                message = self._refine_message(rule, line)
+
                                 results.append(ScanResult(
                                     tool=ScanTool.JS_SCANNER,
                                     rule_id=rule.rule_id,
                                     file=str(file_path),
                                     line=1 if preprocess.used_beautifier else line_num,
                                     code=line.strip()[:200],
-                                    severity=SEVERITY_MAP.get(rule.severity, Severity.MEDIUM),
-                                    message=rule.description,
+                                    severity=severity,
+                                    message=message,
                                     cwe=rule.cwe,
                                     owasp=rule.owasp,
                                     metadata=metadata,
@@ -729,10 +990,24 @@ class JSScanner(BaseScanner):
         return results
 
     def _content_for_scan(self, file_path: Path):
-        """Read a file and apply optional in-memory static preprocessing."""
+        """Read a file and apply optional in-memory static preprocessing.
+
+        v6.2: HTML 页面只保留内联 <script> 块参与扫描（行号保持原样），
+        外链脚本与标签文本不参与匹配——登录口大量业务逻辑写在内联脚本里，
+        不覆盖会漏掉「Base64 口令」「ActiveX 老 IE 栈」这类关键项。
+        """
         content = self._read_file(file_path)
         if content is None:
             return None, None
+
+        if file_path.suffix.lower() in HTML_EXTENSIONS:
+            from ..preprocessors import JSPreprocessResult
+
+            masked = mask_html_inline_scripts(content)
+            if not masked.strip():
+                return None, None
+            return masked, JSPreprocessResult(content=masked)
+
         if not self.preprocess_minified:
             from ..preprocessors import JSPreprocessResult
 

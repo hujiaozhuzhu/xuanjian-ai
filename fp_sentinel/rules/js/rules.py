@@ -40,10 +40,15 @@ class CustomRule:
 XSS_RULES = [
     CustomRule(
         rule_id="js.xss.innerhtml",
-        description="innerHTML 赋值可能导致 DOM XSS",
+        description="innerHTML 拼接动态内容可能导致 DOM XSS",
         severity="HIGH",
         confidence=0.7,
-        code_pattern=r"\.innerHTML\s*=",
+        # FIX(v6.2): 原 pattern 是纯 `\.innerHTML\s*=`，只要出现赋值就报 HIGH。
+        # 扫描 HTML 内联脚本后，平台工具页 8 条 `innerHTML="<静态模板>"` 全被报成
+        # HIGH —— 与第三轮复盘「severity 失真比误报数量更伤」同一病灶。
+        # 现要求右侧是"动态值"：不以引号开头的表达式（变量/调用/拼接），
+        # 纯静态字符串字面量不再命中。
+        code_pattern=r"\.innerHTML\s*=\s*(?![`'\"])",
         category="XSS",
         cwe="CWE-79",
         owasp="A03:2021 - Injection",
@@ -61,10 +66,11 @@ XSS_RULES = [
     ),
     CustomRule(
         rule_id="js.xss.document-write",
-        description="document.write 可能导致 DOM XSS",
+        description="document.write 拼接动态内容可能导致 DOM XSS",
         severity="HIGH",
         confidence=0.75,
-        code_pattern=r"document\.write(ln)?\s*\(",
+        # FIX(v6.2): 同 innerHTML，要求右侧动态拼接才命中，避免静态模板刷 HIGH。
+        code_pattern=r"document\.write(?:ln)?\s*\([^;\n]{0,200}?(?:\+|`[^`]*\$\{)",
         category="XSS",
         cwe="CWE-79",
         owasp="A03:2021 - Injection",
