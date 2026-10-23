@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fp-sentinel"
-version = "6.2.0"
+version = "6.3.0"
 description = "玄鉴 XuanJian AI - AI 驱动的代码安全审计与红蓝对抗平台"
 readme = "README.md"
 license = {text = "MIT"}
@@ -72,6 +72,10 @@ fp-sentinel = "fp_sentinel.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["fp_sentinel*"]
+
+# 随包数据：路径遍历字典（由 fp_sentinel/probe/traversal.py 生成，单测校验一致性）
+[tool.setuptools.package-data]
+fp_sentinel = ["data/*.gz"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -13,7 +13,7 @@ from typing import Optional
 
 # 运行时版本：单一来源（与 pyproject.toml [project].version 保持一致）。
 # v6.1: 修复"CHANGELOG 已是 v6.0、--version 仍报 3.1.0"的版本漂移。
-__version__ = "6.2.0"
+__version__ = "6.3.0"
 __author__ = "XuanJian AI"
 
 

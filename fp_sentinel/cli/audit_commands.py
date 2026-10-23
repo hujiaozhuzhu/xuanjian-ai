@@ -22,6 +22,7 @@ from ..execution.checklist import (
     validate_checklist,
 )
 from ..reporting.categorize import SECTION_TITLES, group_findings, section_order
+from ..reporting.themes import build_themes
 
 audit_app = typer.Typer(
     name="audit",
@@ -94,11 +95,18 @@ def group(
         help="scan --results-file 产出的 findings JSON（数组或 {findings:[...]}）",
     ),
     as_json: bool = typer.Option(False, "--json", help="以 JSON 输出分组结构"),
+    as_themes: bool = typer.Option(
+        False, "--themes",
+        help="输出报告级语义聚合（22 条 → N 个问题主题，含影响与黑盒验证动作）",
+    ),
 ) -> None:
     """按约定分组 findings：硬编码 → 弱加密 → 构造链。
 
     用户约定：硬编码与弱加密必须单独成节，排在构造链之前。
     本命令做确定性分组，输出可直接贴进报告的章节大纲。
+
+    --themes 在分组之上再收一层：把逐条命中收敛为「问题主题」，
+    回答报告读者真正关心的「这个登录口到底有几个问题」。
     """
     path = Path(results_file)
     if not path.is_file():
@@ -119,6 +127,14 @@ def group(
         typer.echo("[FAIL] 无法识别的结果结构：期望数组或含 findings 的对象")
         raise typer.Exit(1)
 
+    if as_themes:
+        report = build_themes(findings)
+        if as_json:
+            typer.echo(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+        else:
+            typer.echo(report.render_markdown())
+        return
+
     sectioned = group_findings(findings)
     if as_json:
         typer.echo(json.dumps(sectioned.to_dict(), ensure_ascii=False, indent=2))
@@ -129,3 +145,5 @@ def group(
         typer.echo(f"  {idx}. {SECTION_TITLES[key]}")
     typer.echo("")
     typer.echo(sectioned.render_outline())
+    typer.echo("")
+    typer.echo(f"（提示：加 --themes 可把 {len(findings)} 条命中收敛为问题主题）")

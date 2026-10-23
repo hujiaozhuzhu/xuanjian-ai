@@ -163,6 +163,13 @@ try:
 except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
     pass
 
+# 注册动态探针子命令（v6.3 —— 响应头/Cookie、SRI/sourcemap、路径遍历，需显式授权）
+try:
+    from .probe_commands import probe_app
+    app.add_typer(probe_app, name="probe", help="动态探针（在线确认项，需声明已授权）")
+except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
+    pass
+
 # 注册企业通知子命令 (v2.5.0 —— IM Webhook 推送)
 try:
     from ..notify.cli import notify_app
