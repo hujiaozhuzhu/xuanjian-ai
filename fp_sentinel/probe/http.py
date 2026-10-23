@@ -131,6 +131,46 @@ class HttpProbe:
     # ── 请求 ──
     def get(self, url: str, *, allow_redirects: Optional[bool] = None) -> ProbeResponse:
         """发一次 GET。预算耗尽或异常时返回带 error 的结果，不抛异常。"""
+        return self._request("GET", url, allow_redirects=allow_redirects)
+
+    def post(
+        self,
+        url: str,
+        data: Optional[Dict[str, object]] = None,
+        *,
+        allow_redirects: Optional[bool] = None,
+        content_type: Optional[str] = None,
+    ) -> ProbeResponse:
+        """发一次 POST（表单或原始正文）。
+
+        v6.4: 认证类检查（口令次数限制/会话固定）必须能 POST。
+        只用于登录表单的「错误口令」探测，禁止用于批量撞库。
+        """
+        return self._request(
+            "POST", url, data=data, allow_redirects=allow_redirects, content_type=content_type
+        )
+
+    def session_cookies(self) -> Dict[str, str]:
+        """当前会话 Cookie（目标下发的 Set-Cookie 累积结果）。
+
+        用于会话固定检查：对比登录前后的会话标识是否被替换。
+        """
+        if self._client is None:
+            return {}
+        try:
+            return {k: v for k, v in self._client.cookies.items()}
+        except Exception:  # pragma: no cover - 防御性
+            return {}
+
+    def _request(
+        self,
+        method: str,
+        url: str,
+        data: Optional[Dict[str, object]] = None,
+        *,
+        allow_redirects: Optional[bool] = None,
+        content_type: Optional[str] = None,
+    ) -> ProbeResponse:
         if self.budget_left <= 0:
             return ProbeResponse(url=url, error="请求预算已用尽（--max-requests）")
 
@@ -138,12 +178,19 @@ class HttpProbe:
         client = self._ensure_client()
         started = time.monotonic()
         try:
-            resp = client.get(
-                url,
-                follow_redirects=(
+            kwargs: Dict[str, object] = {
+                "follow_redirects": (
                     self.follow_redirects if allow_redirects is None else allow_redirects
                 ),
-            )
+            }
+            if method == "POST":
+                if content_type and content_type.startswith("application/json"):
+                    kwargs["content"] = data
+                    kwargs["headers"] = {"Content-Type": content_type}
+                else:
+                    kwargs["data"] = data or {}
+
+            resp = client.request(method, url, **kwargs)
             body_bytes = resp.content[:MAX_BODY_BYTES]
             body = body_bytes.decode(resp.encoding or "utf-8", errors="replace")
             headers = {k.lower(): v for k, v in resp.headers.items()}

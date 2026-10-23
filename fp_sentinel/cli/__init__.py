@@ -170,6 +170,13 @@ try:
 except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
     pass
 
+# 注册报告构建子命令（v6.4 —— 单文件 HTML / Markdown，含主题聚合与探针结论）
+try:
+    from .report_commands import report_app
+    app.add_typer(report_app, name="report", help="报告构建（HTML/Markdown，可打印为 PDF）")
+except ImportError:  # noqa: BLE001 — 可选模块缺失时静默降级
+    pass
+
 # 注册企业通知子命令 (v2.5.0 —— IM Webhook 推送)
 try:
     from ..notify.cli import notify_app

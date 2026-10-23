@@ -313,7 +313,7 @@ def task_show(
 
             # 流转记录
             if transitions_data:
-                t_table = Table(title="状态流转", box.ROUNDED, show_lines=False)
+                t_table = Table(title="状态流转", box=box.ROUNDED, show_lines=False)
                 t_table.add_column("时间", max_width=20)
                 t_table.add_column("变更", max_width=30)
                 t_table.add_column("操作人", max_width=15)
@@ -331,7 +331,7 @@ def task_show(
 
             # 评论
             if comments_data:
-                c_table = Table(title="评论", box.ROUNDED, show_lines=False)
+                c_table = Table(title="评论", box=box.ROUNDED, show_lines=False)
                 c_table.add_column("时间", max_width=20)
                 c_table.add_column("作者", max_width=15)
                 c_table.add_column("内容", max_width=60)
