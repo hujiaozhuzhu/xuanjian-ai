@@ -1,0 +1,77 @@
+# XuanJian builtin Semgrep rules — Python
+# All sample targets use codenames (10.0.0.x / <CLIENT> / <REDACTED>).
+
+rules:
+  - id: xuanjian.python.weak-crypto.md5
+    message: MD5 is cryptographically broken.
+    severity: WARNING
+    languages: [python]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: hashlib.md5(...)
+
+  - id: xuanjian.python.weak-crypto.sha1
+    message: SHA1 is collision-prone.
+    severity: WARNING
+    languages: [python]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: hashlib.sha1(...)
+
+  - id: xuanjian.python.hardcoded.secret
+    message: Hardcoded secret literal — move to .env / vault.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-798"
+    pattern-either:
+      - pattern: $API_KEY = "sk-..."
+      - pattern: $PASSWORD = "..."
+
+  - id: xuanjian.python.injection.eval
+    message: eval() enables arbitrary code execution.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-95"
+    patterns:
+      - pattern: eval(...)
+
+  - id: xuanjian.python.injection.shell-true
+    message: subprocess with shell=True risks command injection.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-78"
+    patterns:
+      - pattern: subprocess.run(..., shell=True, ...)
+
+  - id: xuanjian.python.deser.pickle
+    message: pickle.loads on untrusted data is RCE.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-502"
+    patterns:
+      - pattern: pickle.loads(...)
+
+  - id: xuanjian.python.injection.sqli-format
+    message: SQL built via string format — parameterize instead.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-89"
+    patterns:
+      - pattern: $CUR.execute("..." % $ARGS)
+      - pattern: $CUR.execute("...".format(...))
+
+  - id: xuanjian.python.ssrf.requests
+    message: requests.* with user-controlled URL — SSRF risk.
+    severity: WARNING
+    languages: [python]
+    metadata:
+      cwe: "CWE-918"
+    patterns:
+      - pattern: requests.get($URL)

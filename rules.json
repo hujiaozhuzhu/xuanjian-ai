@@ -1,0 +1,764 @@
+{
+  "total": 63,
+  "rules": [
+    {
+      "id": "CR-001",
+      "title": "AES/ECB 模式(确定性加密泄露模式信息)",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-002",
+      "title": "DES/3DES 弱对称算法",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-003",
+      "title": "RC4 流密码",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-004",
+      "title": "MD5 哈希用于安全场景",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-328"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-2"
+      ]
+    },
+    {
+      "id": "CR-005",
+      "title": "SHA-1 哈希用于安全场景",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-2"
+      ]
+    },
+    {
+      "id": "CR-006",
+      "title": "口令哈希未加盐/慢哈希",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-916"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-2"
+      ]
+    },
+    {
+      "id": "CR-007",
+      "title": "硬编码加密密钥(SecretKeySpec 常量)",
+      "category": "CRYPTO",
+      "severity": "CRITICAL",
+      "cwe": [
+        "CWE-321",
+        "CWE-798"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1",
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "CR-008",
+      "title": "硬编码 IV(初始化向量)",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-329"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-009",
+      "title": "RSA 使用 ECB 填充或过短密钥",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-010",
+      "title": "java.util.Random 用于密钥/令牌生成",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-330"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-011",
+      "title": "Base64 伪装加密",
+      "category": "CRYPTO",
+      "severity": "LOW",
+      "cwe": [
+        "CWE-656"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-012",
+      "title": "自定义 XOR 异或加密",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-327"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-013",
+      "title": "加密未做完整性校验(缺 MAC/AEAD)",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-353"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "CR-014",
+      "title": "HMAC 用于签名校验(密钥可提取)",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-347"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-2"
+      ]
+    },
+    {
+      "id": "CR-015",
+      "title": "MessageDigest 生成会话令牌",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-330"
+      ],
+      "masvs": [
+        "MASVS-CRYPTO-1"
+      ]
+    },
+    {
+      "id": "NW-001",
+      "title": "HTTP 明文接口",
+      "category": "NETWORK",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-319"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1"
+      ]
+    },
+    {
+      "id": "NW-002",
+      "title": "允许明文流量(usesCleartextTraffic)",
+      "category": "NETWORK",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-319"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1"
+      ]
+    },
+    {
+      "id": "NW-003",
+      "title": "SSL Pinning 实现(可绕过验证)",
+      "category": "NETWORK",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-295"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-2"
+      ]
+    },
+    {
+      "id": "NW-004",
+      "title": "信任所有证书(TrustAll TrustManager)",
+      "category": "NETWORK",
+      "severity": "CRITICAL",
+      "cwe": [
+        "CWE-295"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-2"
+      ]
+    },
+    {
+      "id": "NW-005",
+      "title": "HostnameVerifier 校验缺失",
+      "category": "NETWORK",
+      "severity": "CRITICAL",
+      "cwe": [
+        "CWE-295"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-2"
+      ]
+    },
+    {
+      "id": "NW-006",
+      "title": "WebView 加载明文/混合内容",
+      "category": "NETWORK",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-79"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1",
+        "MASVS-PLATFORM-2"
+      ]
+    },
+    {
+      "id": "NW-007",
+      "title": "okhttp 明文/弱校验配置",
+      "category": "NETWORK",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-319"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1"
+      ]
+    },
+    {
+      "id": "NW-008",
+      "title": "ws:// 明文 WebSocket",
+      "category": "NETWORK",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-319"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1"
+      ]
+    },
+    {
+      "id": "NW-009",
+      "title": "敏感参数出现在 URL 查询串",
+      "category": "NETWORK",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-598"
+      ],
+      "masvs": [
+        "MASVS-NETWORK-1"
+      ]
+    },
+    {
+      "id": "NW-010",
+      "title": "代理/VPN 检测(抓包对抗提示)",
+      "category": "NETWORK",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-2"
+      ]
+    },
+    {
+      "id": "ST-001",
+      "title": "SharedPreferences 明文存储敏感数据",
+      "category": "STORAGE",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-312"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "ST-002",
+      "title": "MODE_WORLD_READABLE/WRITABLE 世界可读写",
+      "category": "STORAGE",
+      "severity": "CRITICAL",
+      "cwe": [
+        "CWE-732"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "ST-003",
+      "title": "SQLite 明文数据库存储敏感数据",
+      "category": "STORAGE",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-312"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-2"
+      ]
+    },
+    {
+      "id": "ST-004",
+      "title": "敏感数据写入外部存储",
+      "category": "STORAGE",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-922"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-2"
+      ]
+    },
+    {
+      "id": "ST-005",
+      "title": "调试日志输出敏感数据",
+      "category": "STORAGE",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-532"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "ST-006",
+      "title": "敏感数据写入剪贴板",
+      "category": "STORAGE",
+      "severity": "LOW",
+      "cwe": [
+        "CWE-200"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "ST-007",
+      "title": "硬编码凭证(口令/API Key)",
+      "category": "STORAGE",
+      "severity": "CRITICAL",
+      "cwe": [
+        "CWE-798"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "ST-008",
+      "title": "Toast 输出敏感信息",
+      "category": "STORAGE",
+      "severity": "LOW",
+      "cwe": [
+        "CWE-532"
+      ],
+      "masvs": [
+        "MASVS-STORAGE-1"
+      ]
+    },
+    {
+      "id": "CP-001",
+      "title": "Activity 组件导出",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-926"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-002",
+      "title": "Service 组件导出",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-926"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-003",
+      "title": "Broadcast Receiver 导出",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-926"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-004",
+      "title": "Content Provider 导出",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-926"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-005",
+      "title": "PendingIntent 可变性(缺 FLAG_IMMUTABLE)",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-927"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-006",
+      "title": "动态注册 Receiver 无权限保护",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-925"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-007",
+      "title": "隐式 Intent 携带敏感数据",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-927"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-008",
+      "title": "WebView addJavascriptInterface 暴露",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-749"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-2"
+      ]
+    },
+    {
+      "id": "CP-009",
+      "title": "WebView 开启本地文件访问",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-552"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-2"
+      ]
+    },
+    {
+      "id": "CP-010",
+      "title": "Deep Link 未校验来源",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-20"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-011",
+      "title": "Intent 重定向(startActivity 未校验组件)",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-940"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "CP-012",
+      "title": "ContentProvider openFile 路径穿越",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-22"
+      ],
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ]
+    },
+    {
+      "id": "AA-001",
+      "title": "Root 检测(su 文件探测)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "AA-002",
+      "title": "模拟器检测(Build 指纹/传感器)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "AA-003",
+      "title": "Frida 检测(端口/进程/内存特征)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-2"
+      ]
+    },
+    {
+      "id": "AA-004",
+      "title": "Xposed/Substrate 框架检测",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "AA-005",
+      "title": "调试器检测(Debug.isDebuggerConnected)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-2"
+      ]
+    },
+    {
+      "id": "AA-006",
+      "title": "签名自校验(PackageManager 签名比对)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-494"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "AA-007",
+      "title": "DEX/APK 完整性校验",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-345"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "AA-008",
+      "title": "Native 层反调试(ptrace)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-2"
+      ]
+    },
+    {
+      "id": "AA-009",
+      "title": "代码混淆检测(Proguard/R8)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-656"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-3"
+      ]
+    },
+    {
+      "id": "AA-010",
+      "title": "Root 工具库集成(RootBeer 等)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "cwe": [
+        "CWE-693"
+      ],
+      "masvs": [
+        "MASVS-RESILIENCE-1"
+      ]
+    },
+    {
+      "id": "PV-001",
+      "title": "采集设备标识 IMEI/MEID",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-002",
+      "title": "采集精确位置信息",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-003",
+      "title": "读取通讯录",
+      "category": "PRIVACY",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-004",
+      "title": "读取短信/通话记录",
+      "category": "PRIVACY",
+      "severity": "HIGH",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-005",
+      "title": "摄像头/麦克风访问",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-006",
+      "title": "获取已安装应用列表",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-007",
+      "title": "采集 MAC 地址",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-359"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    },
+    {
+      "id": "PV-008",
+      "title": "过度权限申请(权限组合超范围)",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "cwe": [
+        "CWE-250"
+      ],
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ]
+    }
+  ]
+}

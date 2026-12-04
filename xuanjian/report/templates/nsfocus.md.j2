@@ -1,0 +1,132 @@
+{# NSFOCUS-style Markdown report template #}
+# 安全审计报告
+
+| 项目 | 内容 |
+|------|------|
+| **客户** | {{ client }} |
+| **报告日期** | {{ generated_at }} |
+| **版本** | v6.0.0 |
+| **扫描编号** | {{ scan.scan_id }} |
+| **密级** | 机密 |
+
+---
+
+## 一、执行摘要
+
+本次审计共发现 **{{ stats.total }}** 个安全问题，综合风险评分为 **{{ stats.risk_score }}/100**。
+
+### 严重度分布
+
+| 严重度 | 数量 |
+|--------|------|
+{% for sev in severity_order %}
+| {{ severity_style[sev].label }} | {{ stats.severity_counts[sev.value] }} |
+{% endfor %}
+
+### 验证状态分布（诚实标注，三态不提升）
+
+| 置信度 | 数量 | 说明 |
+|--------|------|------|
+| ✓ 已验证（本地） | {{ stats.verified }} | {{ confidence_badge[confidence_verified_local_key].description }} |
+| △ 仿真推演 | {{ stats.simulated }} | {{ confidence_badge[confidence_simulated_key].description }} |
+| ! 需人工复核 | {{ stats.manual_required }} | {{ confidence_badge[confidence_manual_required_key].description }} |
+
+---
+
+## 二、测试方法论
+
+### 2.1 审计范围
+
+| 目标类型 | 位置 |
+|----------|------|
+{% for t in scan.targets %}
+| {{ t.kind.value }} | {{ (t.path or t.url or "(unspecified)") | redact }} |
+{% endfor %}
+
+### 2.2 工具与方法
+
+- 使用引擎：{{ scan.engines | join(", ") if scan.engines else "(none)" }}
+- 方法：静态分析 + 动态测试 + 人工复核，三态诚实验证
+
+---
+
+## 三、发现详情
+
+{% for f in findings %}
+{% set sev = severity_style[f.severity] %}
+{% set conf = confidence_badge[f.confidence] %}
+### {{ loop.index }}. [{{ sev.label }}] {{ f.title | redact }}
+
+| 字段 | 值 |
+|------|----|
+| **严重度** | {{ sev.label }} |
+| **置信度** | {{ conf.icon }} {{ conf.label }}（{{ conf.description }}） |
+| **CWE** | {{ f.cwe or "N/A" }} |
+| **位置** | {{ (f.file or f.target or "N/A") | redact }}{% if f.line %}:{{ f.line }}{% endif %} |
+| **规则ID** | {{ f.rule_id }} |
+
+{% if f.description %}
+**描述**
+
+{{ f.description | redact }}
+{% endif %}
+
+{% if f.evidence %}
+**证据**
+
+{% for ev in f.evidence %}
+> {{ ev | redact }}
+{% endfor %}
+{% endif %}
+
+{% if f.poc %}
+**PoC**
+
+```
+{{ f.poc | redact }}
+```
+{% endif %}
+
+{% if f.remediation %}
+**修复建议**
+
+{{ f.remediation | redact }}
+{% endif %}
+
+---
+
+{% endfor %}
+
+## 四、修复建议汇总（优先级矩阵）
+
+| 优先级 | 问题 | 修复建议 | 严重度 |
+|--------|------|----------|--------|
+{% for f in findings %}
+{% if f.severity.value in ["critical", "high"] %}
+| 紧急 | {{ f.title | redact }} | {{ f.remediation | redact or "(待补充)" }} | {{ severity_style[f.severity].label }} |
+{% elif f.severity.value == "medium" %}
+| 中 | {{ f.title | redact }} | {{ f.remediation | redact or "(待补充)" }} | {{ severity_style[f.severity].label }} |
+{% else %}
+| 低 | {{ f.title | redact }} | {{ f.remediation | redact or "(待补充)" }} | {{ severity_style[f.severity].label }} |
+{% endif %}
+{% endfor %}
+
+---
+
+## 五、附录
+
+### 5.1 工具清单
+
+{% for eng in scan.engines %}
+- {{ eng }}
+{% endfor %}
+
+### 5.2 术语
+
+- **已验证（本地）**：在本地环境实际复现或执行验证。
+- **仿真推演**：基于推理仿真，未实际执行。
+- **需人工复核**：需人工确认，尚未验证。
+
+---
+
+*本报告由玄鉴 XuanJian AI v6.0.0 自动生成 · 密级：机密 · 仅供 {{ client }} 内部使用*

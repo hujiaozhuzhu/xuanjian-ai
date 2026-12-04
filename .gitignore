@@ -1,10 +1,55 @@
+# ---- env / secrets (secrets only in .env, .env gitignored) ----
+.env
+.env.*
+!.env.example
+
+# ---- runtime / caches ----
+.xuanjian-runs/
+.xuanjian_sessions/
+.fp_sentinel/
 __pycache__/
 *.pyc
 *.pyo
+.ruff_cache/
 .pytest_cache/
+.mypy_cache/
 *.egg-info/
 dist/
 build/
-.env
 *.db
+.coverage
+htmlcov/
 .venv/
+
+# ---- reports & generated artifacts ----
+REPORT_*.md
+RED_TEAM_*.md
+LAB_ENV_*.md
+*_AUDIT_REPORT*.md
+reports/web/
+reports/mobile_shell/
+reports_static_*/
+*.bundle
+*.pcap
+*.dex
+*.apk
+*.ipa
+
+# ---- scratch / lab / iterations ----
+round2_retest/
+round3_final_verify/
+release_verify/
+target-lab-temp/
+tmp_verify/
+out_ib2/
+poc_scripts/
+test_apps/
+
+.backups/
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
