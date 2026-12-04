@@ -1,68 +1,55 @@
+# ---- env / secrets (secrets only in .env, .env gitignored) ----
+.env
+.env.*
+!.env.example
+
+# ---- runtime / caches ----
+.xuanjian-runs/
+.xuanjian_sessions/
+.fp_sentinel/
 __pycache__/
 *.pyc
 *.pyo
+.ruff_cache/
 .pytest_cache/
+.mypy_cache/
 *.egg-info/
 dist/
 build/
-.env
 *.db
-.venv/
-.backups/
-.fp_sentinel/
 .coverage
 htmlcov/
+.venv/
 
-# 本地调试产物（CI 使用 artifacts/ 目录，与此处的扁平临时文件区分）
-artifacts-*.xml
-.ci-scan-output/
+# ---- reports & generated artifacts ----
+REPORT_*.md
+RED_TEAM_*.md
+LAB_ENV_*.md
+*_AUDIT_REPORT*.md
+reports/web/
+reports/mobile_shell/
+reports_static_*/
+*.bundle
+*.pcap
+*.dex
+*.apk
+*.ipa
 
-# IDE / 编辑器
+# ---- scratch / lab / iterations ----
+round2_retest/
+round3_final_verify/
+release_verify/
+target-lab-temp/
+tmp_verify/
+out_ib2/
+poc_scripts/
+test_apps/
+
+.backups/
+
+# ---- IDE ----
 .vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
-
-# 缓存
-.ruff_cache/
-
-# 临时目录（转移靶场文件用）
-target-lab-temp/
-
-# 测试产物
-reports_static_*/
-
-# v4.0 测试靶场（课程版权内容，不入库）
-test_apps/
-
-# 三轮迭代验证产物（数据量大，报告已归档到docs/）
-round2_retest/
-round3_final_verify/
-release_verify/
-tmp_verify/
-out_ib2/
-poc_scripts/
-.reportsmobile_shell_smoke/
-reports/mobile_shell/
-
-# 迭代验证临时文件
-hook_ib2*
-insight_ib2*
-strings_ib2*
-rules.json
-rules_err.txt
-poc_ssl*
-
-# 安全产物目录（报告/会话/靶场）不入库
-REPORT_*.md
-RED_TEAM_*.md
-LAB_ENV_*.md
-*_AUDIT_REPORT*.md
-target-lab-temp/
-
-reports/web/
-.xuanjian_sessions/
-round2_retest/
-round3_final_verify/
-release_verify/

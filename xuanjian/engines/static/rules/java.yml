@@ -1,0 +1,70 @@
+# XuanJian builtin Semgrep rules — Java
+# All sample targets use codenames (10.0.0.x / <CLIENT> / <REDACTED>).
+# Catalogue: weak-crypto / hardcoded / injection / deserialization / ssrf.
+
+rules:
+  - id: xuanjian.java.weak-crypto.md5
+    message: MD5 is cryptographically broken; do not use for security.
+    severity: WARNING
+    languages: [java]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: MessageDigest.getInstance("MD5")
+
+  - id: xuanjian.java.weak-crypto.ecb
+    message: AES-ECB mode leaks patterns; use GCM or CBC with random IV.
+    severity: ERROR
+    languages: [java]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: Cipher.getInstance("AES/ECB/...")
+
+  - id: xuanjian.java.hardcoded.secret-literal
+    message: Hardcoded secret in source — move to vault / .env.
+    severity: ERROR
+    languages: [java]
+    metadata:
+      cwe: "CWE-798"
+    pattern-either:
+      - pattern: String $PASS = "...";
+      - pattern: $X.setPassword("...");
+
+  - id: xuanjian.java.injection.sqli-concat
+    message: SQL built via concatenation — bind variables instead.
+    severity: ERROR
+    languages: [java]
+    metadata:
+      cwe: "CWE-89"
+    patterns:
+      - pattern-either:
+          - pattern: $STMT.executeQuery("..." + $USER);
+          - pattern: String $SQL = "..." + $USER;
+
+  - id: xuanjian.java.deser.readobject
+    message: ObjectInputStream.readObject on untrusted data — RCE risk.
+    severity: ERROR
+    languages: [java]
+    metadata:
+      cwe: "CWE-502"
+    patterns:
+      - pattern: $OIS.readObject()
+
+  - id: xuanjian.java.ssrf.url-open
+    message: URL.openConnection fed from user input — SSRF risk.
+    severity: WARNING
+    languages: [java]
+    metadata:
+      cwe: "CWE-918"
+    patterns:
+      - pattern: new URL($INPUT).openConnection()
+
+  - id: xuanjian.java.xss.servlet-write
+    message: HttpServletResponse.getWriter().write with concatenation — XSS.
+    severity: WARNING
+    languages: [java]
+    metadata:
+      cwe: "CWE-79"
+    patterns:
+      - pattern: $RESP.getWriter().write("..." + $USER);

@@ -1,0 +1,1994 @@
+[
+  {
+    "value": "com.google.android.gms.gcm",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "googleads.g.doubleclick.net",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "pagead2.googlesyndication.com",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android@android.com",
+    "category": "EMAIL",
+    "confidence": 0.9,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.version",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://goo.gl/8Rd3yj",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.android.vending.billing",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://goo.gl/naFqQk",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.android.vending",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "ad.doubleclick.net",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.batch_retry_interval.seconds.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.batching_strategy.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.campaigns.time_limit",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.compression_strategy.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.fallback_responses.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.http_connection.connect_timeout_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.http_connection.read_timeout_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.max_hit_length.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.max_hits_per_request.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.max_post_length.k",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.monitoring.sample_period_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.service_client.connect_timeout_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.service_client.idle_disconnect_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.service_client.reconnect_throttle_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.service_client.second_connect_delay_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.service_client.unexpected_reconnect_millis",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "analytics.test.disable_receiver",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.gms.plus.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.hardware.display.category",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.hardware.type.watch",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.intent.action",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.intent.category",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.intent.extra",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.intent.extra.changed_package_list",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.intent.extra.changed_uid_list",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.media.intent.action",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.media.intent.category",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.media.intent.extra",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.media.metadata",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.media.status.extra",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.net.conn",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.remoteinput.results",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.speech.action",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.speech.extra",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.content.wakelockid",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v4",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v4.app",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v4.media.session",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v4.speech.tts",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v7.appcompat",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v7.media.actions",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.support.v7.mediarouter",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "android.title.big",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "bridge.hip.single_leg",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.android.insecurebankv2",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.facebook.auth.login",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.accelerometer",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.activity.edge",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.activity.exercise",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.activity.sample",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.activity.segment",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.activity.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.ads",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.ads.conversiontracking",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.ads.mediation",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.ads.mediation.admob",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.ads.mediation.customevent",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.analytics",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.apps.plus",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.auth",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.c2dm.intent",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.c2dm.permission",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.clockwork.home",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gcm.intent",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gm.wallet",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.actions",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.actions.extra",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.db",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.identifier.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.identifier.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.inernal.overlay",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.customrenderedad.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.formats.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.mediation.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.overlay.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.purchase",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.purchase.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.request",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.reward.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.internal.reward.mediation.client",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.mediation.customevent",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.purchase",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.reward",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.ads.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.analytics",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.analytics.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.analytics.prefs",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.analytics.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appdatasearch.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appid",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appinvite",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appinvite.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appinvite.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appstate.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.appstate.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.accountstatus",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.accountstatus.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.credentials.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.credentials.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.signin.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.api.signin.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.auth.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast.metadata",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast.remote_display",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast.remote_display.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.cast.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.account",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.images",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.internal.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.security",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.stats",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.common.ui",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.credentials",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive.appdata_id",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive.events",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive.realtime.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.drive.root_id",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.dynamic",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.extras.priority",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.extras.uri",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.data",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.internal.ble",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.internal.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.request",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.fitness.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games.current_game",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games.current_player",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games.key",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.games.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.icing",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.identity.intents",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.identity.intents.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.identity.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.iid",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.location",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.location.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.location.places",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.location.places.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.location.places.ui",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.maps.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.maps.model.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.measurement",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.measurement.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.measurement.screen_view",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.bootstrap.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.bootstrap.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.connection.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.internal.connection",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.messages.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.messages.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.sharing.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.nearby.sharing.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.panorama.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.panorama.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.permission",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.playlog.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.playlog.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.plus",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.plus.action",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.plus.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.plus.plusone",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.plus.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.recovery",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.safetynet.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.safetynet.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.search.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.search.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.signin.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.signin.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet.api.enabled",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet.dynamite",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet.fragment.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wallet.service",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wearable",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gms.wearable.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gsf",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.gtalkservice.permission",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location.intent.extra.geofence_list",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location.intent.extra.transition",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location.intent.extra.triggering_location",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location.internal",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.location.places",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.providers.gsf.permission",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.android.wearable.app",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.fat.percentage",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.fat.percentage.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.hip.circumference",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.hip.circumference.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.waist.circumference",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.body.waist.circumference.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.calories.bmr",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.calories.bmr.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.calories.consumed",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.calories.expended",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cast.games",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cast.media",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cast.receiver",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cast.tp.connection",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cycling.pedaling.cadence",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cycling.pedaling.cumulative",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cycling.wheel_revolution.cumulative",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.cycling.wheel_revolution.rpm",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.distance.cumulative",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.distance.delta",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.example.invalidpackage",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.heart_rate.bpm",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.heart_rate.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.height",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.level_change",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.location.bounding_box",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.location.sample",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.location.track",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.nutrition",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.nutrition.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.power.sample",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.power.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.sidewinder",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.speed",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.speed.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.step_count.cadence",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.step_count.cumulative",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.step_count.delta",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.weight",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "com.google.weight.summary",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.body",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.click_action",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.color",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.icon",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.sound",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.tag",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "gcm.n.title",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://hostname/?",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://plus.google.com/",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/ActivateAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/ActiveActionStatus",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/AddAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/BookmarkAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/CommunicateAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/CompletedActionStatus",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/FailedActionStatus",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/FilmAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/LikeAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/ListenAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/PhotographAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/ReserveAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/SearchAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/ViewAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/WantAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schema.org/WatchAction",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://schemas.android.com/apk/lib/com.google.android.gms.plus",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://www.google-analytics.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "http://www.google.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://accounts.google.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://csi.gstatic.com/csi",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/mraid/v2/mraid_app_banner.js",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/mraid/v2/mraid_app_expanded_banner.js",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/mraid/v2/mraid_app_interstitial.js",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/sdk-core-v40.html",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://login.live.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://login.yahoo.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://ssl.google-analytics.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://twitter.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.facebook.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.google-analytics.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/appstate",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/datastoremobile",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/drive",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/drive.appdata",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/drive.apps",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/drive.file",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.activity.read",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.activity.write",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.body.read",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.body.write",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.location.read",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.location.write",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.nutrition.read",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/fitness.nutrition.write",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/games",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/games.firstparty",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/plus.login",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/plus.me",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googleapis.com/auth/plus.moments.write",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.googletagmanager.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.linkedin.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "https://www.paypal.com",
+    "category": "URL",
+    "confidence": 0.85,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "mobileads.google.com",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "press.bench.close_grip",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "press.bench.decline",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "press.bench.incline",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "press.shoulder.arnold",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "press.shoulder.military",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "raise.lateral.rear",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "a.b.c",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.android.intent",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.android.cursor.dir",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.android.document",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.activity",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.data_source",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.data_type",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.end_time",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.session",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  },
+  {
+    "value": "vnd.google.fitness.start_time",
+    "category": "PACKAGE_NAME",
+    "confidence": 0.5,
+    "source": "test_apps\\2023移动安全培训：资料\\3、第三阶段app漏洞\\8.Android APP组件安全之Broadcast Receiver常见风险\\InsecureBankv2.apk"
+  }
+]

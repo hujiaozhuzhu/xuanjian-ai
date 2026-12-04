@@ -1,0 +1,972 @@
+{
+  "target": "test_apps/2023移动安全培训：资料/3、第三阶段app漏洞/8.Android APP组件安全之Broadcast Receiver常见风险/InsecureBankv2.apk",
+  "insight_count": 25,
+  "rules_total": 63,
+  "rules_matched": 25,
+  "duration_sec": 0.7566,
+  "severity_distribution": {
+    "INFO": 4,
+    "LOW": 2,
+    "MEDIUM": 10,
+    "HIGH": 9,
+    "CRITICAL": 0
+  },
+  "insights": [
+    {
+      "id": "INS-NW-001",
+      "rule_id": "NW-001",
+      "title": "HTTP 明文接口",
+      "category": "NETWORK",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "description": "检测到 http:// 明文接口, 传输内容可被中间人窃听与篡改。",
+      "affected_component": "*http://schemas.android.com/apk/res/android",
+      "code_reference": {
+        "file": "",
+        "class_name": "*http://schemas.android.com/apk/res/android",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "提取字符串表中全部 URL 并按协议分类; 明文接口是抓包验证的第一优先级。",
+      "suggested_technique": "plaintext-capture",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举全部 http:// 接口",
+        "评估传输数据的敏感级别",
+        "修复: 全站 HTTPS + HSTS"
+      ],
+      "cwe_ids": [
+        "CWE-319"
+      ],
+      "masvs_refs": [
+        "MASVS-NETWORK-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "*http://schemas.android.com/apk/res/android"
+      ]
+    },
+    {
+      "id": "INS-PV-003",
+      "rule_id": "PV-003",
+      "title": "读取通讯录",
+      "category": "PRIVACY",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "description": "检测到通讯录读取能力与实现, 属高敏个人信息, 超范围收集是监管通报高频问题。",
+      "affected_component": " android.permission.READ_CONTACTS",
+      "code_reference": {
+        "file": "",
+        "class_name": " android.permission.READ_CONTACTS",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook ContentResolver.query(ContactsContract) 确认实际读取行为。",
+      "suggested_technique": "basic-hook(ContentResolver.query)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认业务是否必需",
+        "无明确必要场景建议移除"
+      ],
+      "cwe_ids": [
+        "CWE-359"
+      ],
+      "masvs_refs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        " android.permission.READ_CONTACTS",
+        "android.permission.READ_CONTACTS"
+      ]
+    },
+    {
+      "id": "INS-PV-004",
+      "rule_id": "PV-004",
+      "title": "读取短信/通话记录",
+      "category": "PRIVACY",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "description": "检测到短信/通话记录权限, 除验证码类场景外极易构成超范围收集。",
+      "affected_component": " android.permission.READ_CALL_LOG",
+      "code_reference": {
+        "file": "",
+        "class_name": " android.permission.READ_CALL_LOG",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook SmsMessage/CallLog 相关读取点确认采集内容。",
+      "suggested_technique": "basic-hook(SmsManager)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认是否仅用于验证码自动填充",
+        "移除非必要读取"
+      ],
+      "cwe_ids": [
+        "CWE-359"
+      ],
+      "masvs_refs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        " android.permission.READ_CALL_LOG",
+        "android.permission.READ_CALL_LOG"
+      ]
+    },
+    {
+      "id": "INS-CP-004",
+      "rule_id": "CP-004",
+      "title": "Content Provider 导出",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "description": "存在导出 ContentProvider, 未授权访问可读取/篡改私有数据。",
+      "affected_component": "android.view.ActionProvider",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.view.ActionProvider",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "drozer app.provider.query 测试; 检查 openFile 是否存在路径穿越。",
+      "suggested_technique": "basic-hook(Provider.query)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举导出 Provider 与 grantUriPermissions",
+        "增加读写权限校验"
+      ],
+      "cwe_ids": [
+        "CWE-926"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.view.ActionProvider",
+        "android.media.VolumeProvider",
+        "createActionProviderWrapper"
+      ]
+    },
+    {
+      "id": "INS-CP-008",
+      "rule_id": "CP-008",
+      "title": "WebView addJavascriptInterface 暴露",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "description": "WebView 注入 Java 对象, 在 API < 17 存在通用 RCE(JsToJavaBridge), 高版本仍暴露业务桥。",
+      "affected_component": "addJavascriptInterface",
+      "code_reference": {
+        "file": "",
+        "class_name": "addJavascriptInterface",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook addJavascriptInterface 打印对象与名称; 结合 loadUrl 评估注入面。",
+      "suggested_technique": "basic-hook(addJavascriptInterface)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举暴露的 JS 桥对象",
+        "确认 @JavascriptInterface 方法是否含敏感操作"
+      ],
+      "cwe_ids": [
+        "CWE-749"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-2"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "addJavascriptInterface"
+      ]
+    },
+    {
+      "id": "INS-ST-001",
+      "rule_id": "ST-001",
+      "title": "SharedPreferences 明文存储敏感数据",
+      "category": "STORAGE",
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "description": "SharedPreferences 与敏感字段同时出现, 未加密落盘可被 root 设备直接读取。",
+      "affected_component": "getDefaultSharedPreferences",
+      "code_reference": {
+        "file": "",
+        "class_name": "getDefaultSharedPreferences",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook SharedPreferences.putString/getString 观察写入键值(只读)。",
+      "suggested_technique": "basic-hook(SharedPreferences.putString)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认写入的敏感键",
+        "修复: 改用 EncryptedSharedPreferences"
+      ],
+      "cwe_ids": [
+        "CWE-312"
+      ],
+      "masvs_refs": [
+        "MASVS-STORAGE-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": "使用 androidx.security.crypto.EncryptedSharedPreferences",
+      "evidence": [
+        "getDefaultSharedPreferences",
+        "getSharedPreferences",
+        "mySharedPreferences"
+      ]
+    },
+    {
+      "id": "INS-ST-004",
+      "rule_id": "ST-004",
+      "title": "敏感数据写入外部存储",
+      "category": "STORAGE",
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "description": "疑似将数据落盘到外部存储; 外部存储在未 Root 设备上也可能被读取(共享存储)。",
+      "affected_component": "getExternalFilesDirs",
+      "code_reference": {
+        "file": "",
+        "class_name": "getExternalFilesDirs",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook File 构造/写入点确认文件路径与内容。",
+      "suggested_technique": "basic-hook(FileOutputStream)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举外部存储写入点",
+        "修复: 敏感数据仅存内部存储并加密"
+      ],
+      "cwe_ids": [
+        "CWE-922"
+      ],
+      "masvs_refs": [
+        "MASVS-STORAGE-2"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "getExternalFilesDirs",
+        "getExternalCacheDir",
+        "getExternalFilesDir"
+      ]
+    },
+    {
+      "id": "INS-CP-012",
+      "rule_id": "CP-012",
+      "title": "ContentProvider openFile 路径穿越",
+      "category": "COMPONENT",
+      "severity": "HIGH",
+      "confidence": 0.8,
+      "description": "Provider openFile 与外部路径拼接同时出现, 疑似存在 Path Traversal 任意文件读取。",
+      "affected_component": "openFileOutput",
+      "code_reference": {
+        "file": "",
+        "class_name": "openFileOutput",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "构造 ../ 式 uri 即可验证; Hook openFile 打印解析后的路径。",
+      "suggested_technique": "param-modify(Provider URI)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认 path 规范化逻辑",
+        "修复: 使用 getCanonicalPath + 目录白名单"
+      ],
+      "cwe_ids": [
+        "CWE-22"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "openFileOutput",
+        "openFileInput",
+        "openFile"
+      ]
+    },
+    {
+      "id": "INS-CR-006",
+      "rule_id": "CR-006",
+      "title": "口令哈希未加盐/慢哈希",
+      "category": "CRYPTO",
+      "severity": "HIGH",
+      "confidence": 0.75,
+      "description": "口令相关代码路径出现通用哈希调用, 疑似未使用加盐慢哈希(bcrypt/scrypt/PBKDF2)。",
+      "affected_component": "changePassword_text",
+      "code_reference": {
+        "file": "",
+        "class_name": "changePassword_text",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "需结合反编译确认哈希输入是否为口令; 若是, 彩虹表/GPU 爆破风险高。",
+      "suggested_technique": "string-dump(MessageDigest.digest)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "Hook digest 输入确认是否为口令",
+        "修复: 改用 PBKDF2WithHmacSHA256(>=10万次迭代)"
+      ],
+      "cwe_ids": [
+        "CWE-916"
+      ],
+      "masvs_refs": [
+        "MASVS-CRYPTO-2"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "changePassword_text",
+        "RequestChangePasswordTask",
+        "changePassword_button"
+      ]
+    },
+    {
+      "id": "INS-CP-001",
+      "rule_id": "CP-001",
+      "title": "Activity 组件导出",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "description": "存在导出 Activity, 可被第三方应用构造 Intent 唤起, 若未做鉴权校验可实现本地鉴权绕过。",
+      "affected_component": "android.app.ActivityOptions",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.app.ActivityOptions",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "drozer/am start 唤起测试; 若目标检测登录态仅凭 getIntent extra 即可绕过。",
+      "suggested_technique": "param-modify(Intent extra)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举导出 Activity 清单",
+        "检查 onCreate 鉴权逻辑",
+        "未必要导出的设置 exported=false"
+      ],
+      "cwe_ids": [
+        "CWE-926"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.app.ActivityOptions",
+        "android.app.Activity",
+        "android.app.ActivityManager"
+      ]
+    },
+    {
+      "id": "INS-CP-003",
+      "rule_id": "CP-003",
+      "title": "Broadcast Receiver 导出",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "description": "存在导出 Receiver, 可接收恶意广播触发敏感操作(隐雾组件安全章节典型案例)。",
+      "affected_component": "android.os.ResultReceiver",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.os.ResultReceiver",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "InsecureBank 类靶场中常见 Receiver 可被 am broadcast 携带凭据触发。",
+      "suggested_technique": "basic-hook(Receiver.onReceive)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举导出 Receiver 与 action",
+        "修复: 设置权限或 exported=false"
+      ],
+      "cwe_ids": [
+        "CWE-926"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.os.ResultReceiver",
+        "ResultReceiverWrapper",
+        "contentReceiverAsBinder"
+      ]
+    },
+    {
+      "id": "INS-PV-001",
+      "rule_id": "PV-001",
+      "title": "采集设备标识 IMEI/MEID",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "description": "检测到设备唯一标识(IMEI/MEID)采集。Android 10+ 已限制, 且属个人信息保护法规范畴。",
+      "affected_component": "getDeviceId",
+      "code_reference": {
+        "file": "",
+        "class_name": "getDeviceId",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook TelephonyManager.getDeviceId/getImei 观察采集时机与上报目标。",
+      "suggested_technique": "basic-hook(getDeviceId)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认采集与隐私政策一致性",
+        "评估是否可用 Android ID 替代"
+      ],
+      "cwe_ids": [
+        "CWE-359"
+      ],
+      "masvs_refs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "getDeviceId"
+      ]
+    },
+    {
+      "id": "INS-CP-005",
+      "rule_id": "CP-005",
+      "title": "PendingIntent 可变性(缺 FLAG_IMMUTABLE)",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "description": "检测到 PendingIntent 使用但未见 FLAG_IMMUTABLE, Intent 可被填充/劫持(目标 S+ 强制)。",
+      "affected_component": "android.app.PendingIntent",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.app.PendingIntent",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook PendingIntent.getActivity 等工厂方法确认 flags 参数。",
+      "suggested_technique": "basic-hook(PendingIntent 工厂)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认 flags 取值",
+        "修复: 显式添加 FLAG_IMMUTABLE"
+      ],
+      "cwe_ids": [
+        "CWE-927"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": true,
+      "fix_hint": "PendingIntent.getActivity(..., FLAG_IMMUTABLE)",
+      "evidence": [
+        "android.app.PendingIntent",
+        "pendingIntent",
+        "setReadPendingIntent"
+      ]
+    },
+    {
+      "id": "INS-PV-002",
+      "rule_id": "PV-002",
+      "title": "采集精确位置信息",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "description": "检测到位置信息采集, 需确认是否超出业务必要范围并取得明示同意。",
+      "affected_component": "requestLocationUpdates",
+      "code_reference": {
+        "file": "",
+        "class_name": "requestLocationUpdates",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook LocationManager 观察采集频率与上报链路。",
+      "suggested_technique": "basic-hook(requestLocationUpdates)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "核对隐私政策位置条款",
+        "评估采集频率合理性"
+      ],
+      "cwe_ids": [
+        "CWE-359"
+      ],
+      "masvs_refs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "requestLocationUpdates"
+      ]
+    },
+    {
+      "id": "INS-PV-005",
+      "rule_id": "PV-005",
+      "title": "摄像头/麦克风访问",
+      "category": "PRIVACY",
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "description": "检测到摄像头/麦克风采集能力, 需与业务功能逐项对齐避免静默采集。",
+      "affected_component": "getCameraPosition",
+      "code_reference": {
+        "file": "",
+        "class_name": "getCameraPosition",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook Camera.open/openCamera 与 MediaRecorder.start 确认调用时机。",
+      "suggested_technique": "callstack-trace(openCamera)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认权限使用场景",
+        "检查前台服务采集提示"
+      ],
+      "cwe_ids": [
+        "CWE-359"
+      ],
+      "masvs_refs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "getCameraPosition",
+        "panoramaCamera",
+        "animateCameraWithCallback",
+        "cameraTargetLng",
+        "getStreetViewPanoramaCamera"
+      ]
+    },
+    {
+      "id": "INS-NW-006",
+      "rule_id": "NW-006",
+      "title": "WebView 加载明文/混合内容",
+      "category": "NETWORK",
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "description": "WebView 开启 JS 且存在加载 http URL 或混合内容模式配置, 存在注入与流量劫持面。",
+      "affected_component": "setMixedContentMode",
+      "code_reference": {
+        "file": "",
+        "class_name": "setMixedContentMode",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook WebView.loadUrl 打印全部加载地址; 检查 setMixedContentMode 参数。",
+      "suggested_technique": "basic-hook(WebView.loadUrl)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举 WebView 加载的 URL",
+        "修复: 强制 https + MIXED_CONTENT_NEVER_ALLOW"
+      ],
+      "cwe_ids": [
+        "CWE-79"
+      ],
+      "masvs_refs": [
+        "MASVS-NETWORK-1",
+        "MASVS-PLATFORM-2"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "setMixedContentMode"
+      ]
+    },
+    {
+      "id": "INS-CR-015",
+      "rule_id": "CR-015",
+      "title": "MessageDigest 生成会话令牌",
+      "category": "CRYPTO",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "description": "哈希函数与会话令牌相关词同时出现, 疑似以可预测输入生成会话标识。",
+      "affected_component": "java.security.MessageDigest",
+      "code_reference": {
+        "file": "",
+        "class_name": "java.security.MessageDigest",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "令牌必须来自 CSPRNG; Hook MessageDigest 输入确认令牌组成。",
+      "suggested_technique": "callstack-trace(MessageDigest)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认令牌生成逻辑",
+        "修复: 改用 SecureRandom 生成 128 位以上随机令牌"
+      ],
+      "cwe_ids": [
+        "CWE-330"
+      ],
+      "masvs_refs": [
+        "MASVS-CRYPTO-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "java.security.MessageDigest"
+      ]
+    },
+    {
+      "id": "INS-CP-010",
+      "rule_id": "CP-010",
+      "title": "Deep Link 未校验来源",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "description": "检测到 Deep Link 参数读取, 若未校验 host/参数来源可被恶意页面拉起并注入参数。",
+      "affected_component": "getDataItems",
+      "code_reference": {
+        "file": "",
+        "class_name": "getDataItems",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook Activity.getIntent/getData 打印外部传入 URI。",
+      "suggested_technique": "basic-hook(Activity.getIntent)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "枚举 intent-filter scheme",
+        "修复: 校验 host + 参数白名单"
+      ],
+      "cwe_ids": [
+        "CWE-20"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "getDataItems",
+        "getDataMapArrayList",
+        "getDatabasePath"
+      ]
+    },
+    {
+      "id": "INS-CP-011",
+      "rule_id": "CP-011",
+      "title": "Intent 重定向(startActivity 未校验组件)",
+      "category": "COMPONENT",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "description": "疑似将外部传入的 Intent/组件直接用于 startActivity, 可被诱导跳转到任意组件(Intent Redirect)。",
+      "affected_component": "setComponent",
+      "code_reference": {
+        "file": "",
+        "class_name": "setComponent",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook startActivity 打印 Intent 与调用栈确认重定向链。",
+      "suggested_technique": "callstack-trace(startActivity)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "定位重定向代码路径",
+        "修复: 白名单组件校验"
+      ],
+      "cwe_ids": [
+        "CWE-940"
+      ],
+      "masvs_refs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "setComponent",
+        "setClassName",
+        "setClassLoader"
+      ]
+    },
+    {
+      "id": "INS-CR-011",
+      "rule_id": "CR-011",
+      "title": "Base64 伪装加密",
+      "category": "CRYPTO",
+      "severity": "LOW",
+      "confidence": 0.7,
+      "description": "敏感字段(password/token/secret)与 Base64 编解码同时出现, 疑似以 Base64 冒充加密。",
+      "affected_component": "android.util.Base64",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.util.Base64",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Base64 是编码不是加密; 结合 string-dump 模板验证编码对象是否为敏感数据。",
+      "suggested_technique": "string-dump(Base64.encode)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认 Base64 对象内容",
+        "修复: 改用真正的加密方案(Keystore + AES-GCM)"
+      ],
+      "cwe_ids": [
+        "CWE-656"
+      ],
+      "masvs_refs": [
+        "MASVS-CRYPTO-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.util.Base64",
+        "base64Text",
+        "base64Username"
+      ]
+    },
+    {
+      "id": "INS-ST-008",
+      "rule_id": "ST-008",
+      "title": "Toast 输出敏感信息",
+      "category": "STORAGE",
+      "severity": "LOW",
+      "confidence": 0.7,
+      "description": "Toast 与鉴权/敏感词同时出现, UI 提示可能泄露登录态或业务细节(亦是隐雾技法③的定位入口)。",
+      "affected_component": "android.widget.Toast",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.widget.Toast",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook Toast.makeText 打印调用栈可回溯业务逻辑(隐雾技法③)。",
+      "suggested_technique": "callstack-trace(Toast.makeText)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认 Toast 文案是否含敏感信息",
+        "修复: 移除敏感细节提示"
+      ],
+      "cwe_ids": [
+        "CWE-532"
+      ],
+      "masvs_refs": [
+        "MASVS-STORAGE-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.widget.Toast"
+      ]
+    },
+    {
+      "id": "INS-AA-005",
+      "rule_id": "AA-005",
+      "title": "调试器检测(Debug.isDebuggerConnected)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "confidence": 0.95,
+      "description": "检测到调试器附着检测, 会阻断 JDB/IDEA 动态调试。",
+      "affected_component": "android.os.Debug",
+      "code_reference": {
+        "file": "",
+        "class_name": "android.os.Debug",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "return-modify isDebuggerConnected 返回 false 即可绕过。",
+      "suggested_technique": "return-modify(isDebuggerConnected)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认检测调用点",
+        "测试环境统一伪造"
+      ],
+      "cwe_ids": [
+        "CWE-693"
+      ],
+      "masvs_refs": [
+        "MASVS-RESILIENCE-2"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "android.os.Debug"
+      ]
+    },
+    {
+      "id": "INS-AA-010",
+      "rule_id": "AA-010",
+      "title": "Root 工具库集成(RootBeer 等)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "confidence": 0.9,
+      "description": "检测到集成 Root 检测库(RootBeer 等), 检测点多且分层。",
+      "affected_component": "isrooted",
+      "code_reference": {
+        "file": "",
+        "class_name": "isrooted",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "直接 return-modify 库入口 isRooted 返回 false 覆盖全部检测点。",
+      "suggested_technique": "return-modify(isRooted)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认使用的检测库与版本",
+        "hook 库入口方法统一放行"
+      ],
+      "cwe_ids": [
+        "CWE-693"
+      ],
+      "masvs_refs": [
+        "MASVS-RESILIENCE-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "isrooted"
+      ]
+    },
+    {
+      "id": "INS-AA-006",
+      "rule_id": "AA-006",
+      "title": "签名自校验(PackageManager 签名比对)",
+      "category": "ANTI",
+      "severity": "INFO",
+      "confidence": 0.85,
+      "description": "检测到运行时签名校验, 重打包后应用会拒绝运行, 阻断二次打包类测试。",
+      "affected_component": "signatures",
+      "code_reference": {
+        "file": "",
+        "class_name": "signatures",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook PackageManager.getPackageInfo 返回原始签名即可绕过重打包校验。",
+      "suggested_technique": "return-modify(getPackageInfo)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "定位签名比对逻辑",
+        "篡改后对比签名 hash 触发点"
+      ],
+      "cwe_ids": [
+        "CWE-494"
+      ],
+      "masvs_refs": [
+        "MASVS-RESILIENCE-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "signatures"
+      ]
+    },
+    {
+      "id": "INS-AA-007",
+      "rule_id": "AA-007",
+      "title": "DEX/APK 完整性校验",
+      "category": "ANTI",
+      "severity": "INFO",
+      "confidence": 0.8,
+      "description": "检测到对自身 DEX/APK 的 CRC/Hash 完整性校验, 篡改后自毁退出。",
+      "affected_component": "java.util.zip.CRC32",
+      "code_reference": {
+        "file": "",
+        "class_name": "java.util.zip.CRC32",
+        "method_name": "",
+        "line": 0
+      },
+      "technical_context": "Hook MessageDigest.digest/CRC32 计算返回固定合法值。",
+      "suggested_technique": "return-modify(完整性校验)",
+      "estimated_difficulty": "中",
+      "next_steps": [
+        "确认校验对象与时机",
+        "篡改测试时同步 hook 校验点"
+      ],
+      "cwe_ids": [
+        "CWE-345"
+      ],
+      "masvs_refs": [
+        "MASVS-RESILIENCE-1"
+      ],
+      "references": [
+        "https://mas.owasp.org/MASVS/05-masvs-maswe/"
+      ],
+      "auto_fixable": false,
+      "fix_hint": null,
+      "evidence": [
+        "java.util.zip.CRC32"
+      ]
+    }
+  ]
+}

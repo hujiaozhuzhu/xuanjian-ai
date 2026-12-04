@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄鉴 AI 安全审计控制台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav id="nav">
+  <div class="nav-brand">玄鉴 AI <span class="nav-version">v6.0.0</span></div>
+  <div class="nav-links">
+    <a href="#/dashboard">仪表盘</a>
+    <a href="#/scan">扫描</a>
+    <a href="#/findings">发现</a>
+    <a href="#/pentest">渗透测试</a>
+    <a href="#/mobile">移动安全</a>
+    <a href="#/reports">报表</a>
+    <a href="#/settings">设置</a>
+  </div>
+  <div id="ws-status" class="ws-status ws-offline">WS: 断开</div>
+</nav>
+<main id="app">
+  <div class="loading">加载中...</div>
+</main>
+<script src="/static/api.js"></script>
+<script src="/static/ws.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

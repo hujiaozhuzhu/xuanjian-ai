@@ -1,0 +1,58 @@
+# XuanJian builtin Semgrep rules — Go
+# All sample targets use codenames (10.0.0.x / <CLIENT> / <REDACTED>).
+
+rules:
+  - id: xuanjian.go.injection.exec
+    message: exec.Command with user input — command injection risk.
+    severity: ERROR
+    languages: [go]
+    metadata:
+      cwe: "CWE-78"
+    patterns:
+      - pattern: exec.Command($USER_INPUT, ...)
+
+  - id: xuanjian.go.injection.sqli-concat
+    message: SQL built via fmt.Sprintf — parameterize instead.
+    severity: ERROR
+    languages: [go]
+    metadata:
+      cwe: "CWE-89"
+    patterns:
+      - pattern: $DB.Query(fmt.Sprintf("...", $X))
+
+  - id: xuanjian.go.hardcoded.secret
+    message: Hardcoded secret in Go source.
+    severity: ERROR
+    languages: [go]
+    metadata:
+      cwe: "CWE-798"
+    pattern-either:
+      - pattern: const $K = "sk-..."
+      - pattern: var $K = "..."
+
+  - id: xuanjian.go.weak-crypto.md5
+    message: MD5 used — cryptographically broken.
+    severity: WARNING
+    languages: [go]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: md5.New()
+
+  - id: xuanjian.go.deser.gob
+    message: gob.Decode on untrusted data — deserialization risk.
+    severity: ERROR
+    languages: [go]
+    metadata:
+      cwe: "CWE-502"
+    patterns:
+      - pattern: $DEC.Decode(...)
+
+  - id: xuanjian.go.ssrf.http-get
+    message: http.Get with user-controlled URL — SSRF risk.
+    severity: WARNING
+    languages: [go]
+    metadata:
+      cwe: "CWE-918"
+    patterns:
+      - pattern: http.Get($URL)

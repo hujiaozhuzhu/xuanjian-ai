@@ -1,0 +1,67 @@
+# XuanJian builtin Semgrep rules — JavaScript / TypeScript
+# All sample targets use codenames (10.0.0.x / <CLIENT> / <REDACTED>).
+
+rules:
+  - id: xuanjian.js.xss.innerhtml
+    message: Assignment to innerHTML — DOM XSS risk.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-79"
+    patterns:
+      - pattern: $EL.innerHTML = $X
+
+  - id: xuanjian.js.xss.document-write
+    message: document.write with concatenation — XSS risk.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-79"
+    patterns:
+      - pattern: document.write("..." + $X)
+
+  - id: xuanjian.js.injection.eval
+    message: eval() — arbitrary code execution.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-95"
+    patterns:
+      - pattern: eval($X)
+
+  - id: xuanjian.js.hardcoded.secret
+    message: Hardcoded secret in source.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-798"
+    pattern-either:
+      - pattern: const $K = "sk-..."
+      - pattern: const $K = "ghp_..."
+
+  - id: xuanjian.js.weak-crypto.md5
+    message: MD5 used — cryptographically broken.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-327"
+    patterns:
+      - pattern: crypto.createHash("md5")
+
+  - id: xuanjian.js.injection.sqli-concat
+    message: SQL built via concatenation — bind parameters.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-89"
+    patterns:
+      - pattern: $DB.query("..." + $X)
+
+  - id: xuanjian.js.ssrf.fetch
+    message: fetch() with user-controlled URL — SSRF risk.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata:
+      cwe: "CWE-918"
+    patterns:
+      - pattern: fetch($URL)
