@@ -53,3 +53,10 @@ strings_ib2*
 rules.json
 rules_err.txt
 poc_ssl*
+
+# P0 教训：渗透目标报告/红队评估/靶场记录永不入库（2026-12-04 历史清洗）
+REPORT_*.md
+RED_TEAM_*.md
+LAB_ENV_*.md
+*_AUDIT_REPORT*.md
+target-lab-temp/
